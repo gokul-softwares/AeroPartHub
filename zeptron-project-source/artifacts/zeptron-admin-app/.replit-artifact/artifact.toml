@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Zeptron Admin Prototype"
+description = "A public, responsive prototype of Zeptron’s staff operations console, with role-based navigation and sample drone, inventory, order, customer, and support workflows. Authentication and records are simulated for demonstration."
+version = "1.0.0"
+id = "artifacts/zeptron-admin-app"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22974
+
+[services.development]
+run = "pnpm --filter @workspace/zeptron-admin-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zeptron-admin-app", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/zeptron-admin-app/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22974"
+BASE_PATH = "/"

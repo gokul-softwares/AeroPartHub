@@ -1,0 +1,25 @@
+{
+  "name": "zeptron-ecommerce",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Zeptron storefront — Next.js web + Expo mobile, shared TypeScript packages",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "web": "npm run dev -w @zeptron/web",
+    "admin": "npm run dev -w @zeptron/admin",
+    "mobile": "npm run start -w @zeptron/mobile",
+    "build:web": "npm run build -w @zeptron/web",
+    "build:admin": "npm run build -w @zeptron/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

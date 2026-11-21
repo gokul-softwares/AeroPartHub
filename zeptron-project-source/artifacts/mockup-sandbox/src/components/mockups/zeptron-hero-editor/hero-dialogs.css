@@ -1,0 +1,18 @@
+.hc-otp-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:18px;background:#170d26a8;backdrop-filter:blur(4px)}
+.hc-otp-modal{position:relative;width:min(100%,430px);padding:25px;border:1px solid #e9e0f2;border-radius:16px;background:#fffdfa;color:#342747;box-shadow:0 24px 80px #120a1c55;font-family:"DM Sans",sans-serif}
+.hc-otp-close{position:absolute;right:15px;top:14px;width:31px;height:31px;display:grid;place-items:center;border:1px solid #ece5f1;border-radius:8px;background:#fff;color:#736780}
+.hc-otp-mark{width:44px;height:44px;display:grid;place-items:center;margin-bottom:14px;border-radius:13px;background:#f0e8fc;color:#6a2dc1}
+.hc-otp-kicker{color:#8250b8;font-size:9px;font-weight:800;letter-spacing:.12em}
+.hc-otp-modal h2{margin:5px 0 7px;font:700 22px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.04em}
+.hc-otp-modal p{margin:0 0 17px;color:#7e7489;font-size:12px;line-height:1.5}
+.hc-otp-address{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 15px;padding:12px;border:1px solid #ece5f1;border-radius:9px;background:#faf8fc;font-size:11px}.hc-otp-address span{color:#82788d}.hc-otp-address b{color:#45345a}
+.hc-otp-modal .hc-btn{min-height:35px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid #e4dce9;border-radius:7px;font:700 10px "DM Sans",sans-serif;cursor:pointer}
+.hc-otp-modal .hc-btn.primary{border-color:#5e20b4;background:#5e20b4;color:#fff}
+.hc-otp-modal .hc-btn.light{background:#fff;color:#5b4e68}
+.hc-otp-send{width:100%}.hc-otp-input{display:grid;gap:6px;color:#554765;font-size:11px;font-weight:700}
+.hc-otp-input input{height:44px;padding:0 12px;border:1px solid #dcd1e7;border-radius:8px;font:700 19px "Space Grotesk";letter-spacing:.35em;text-align:center;color:#4c2679}
+.hc-otp-error{display:block;margin-top:6px;color:#b2394c;font-size:10px}
+.hc-otp-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.hc-otp-resend{display:flex;align-items:center;gap:5px;margin:13px 0 0;padding:0;border:0;background:none;color:#6738a0;font-size:11px;font-weight:700}
+.hc-otp-demo-note{display:block;margin-top:12px;color:#89808f;font-size:9px;line-height:1.5}
+@media(max-width:560px){.hc-otp-modal{padding:21px}}

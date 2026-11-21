@@ -1,0 +1,16 @@
+.cm-category-icon img{display:block;width:100%;height:100%;border-radius:7px;object-fit:cover}
+.cm-subcategory-name{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-subcategory-name img{width:21px;height:21px;flex:none;border-radius:5px;object-fit:cover}
+.cm-image-upload{display:flex;align-items:center;gap:13px}
+.cm-image-preview{width:88px;height:88px;flex:none;display:grid;place-items:center;overflow:hidden;border:1px dashed #d9cde5;border-radius:10px;background:#faf8fc}
+.cm-image-preview>img{width:100%;height:100%;object-fit:cover}
+.cm-image-preview>span{display:grid;justify-items:center;gap:5px;color:#957eae}
+.cm-image-preview small{font-size:8px}
+.cm-image-upload-copy{display:grid;justify-items:start;gap:6px}
+.cm-image-upload-copy>b{color:#51445f;font-size:10px}
+.cm-image-upload-copy>span{color:#918698;font-size:8px}
+.cm-file-input{display:none}
+.hc-crop-modal.cm-square-crop{width:min(100%,560px)}
+.hc-crop-modal.cm-square-crop .hc-crop-viewport,.hc-crop-modal.cm-square-crop .hc-crop-skeleton,.hc-crop-modal.cm-square-crop .hc-crop-error{max-height:min(60vh,480px)}
+.hc-crop-modal.cm-square-crop .hc-crop-skeleton,.hc-crop-modal.cm-square-crop .hc-crop-error{aspect-ratio:1/1}
+@media(max-width:600px){.cm-image-upload{align-items:flex-start}.cm-image-preview{width:72px;height:72px}}

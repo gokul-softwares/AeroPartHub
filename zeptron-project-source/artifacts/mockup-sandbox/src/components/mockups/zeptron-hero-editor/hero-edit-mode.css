@@ -1,0 +1,7 @@
+.hc-edit-state{align-self:center;padding:5px 8px;border:1px solid #e8e2ec;border-radius:14px;background:#faf9fb;color:#8a8291;font-size:8px;font-weight:700;white-space:nowrap}
+.hc-edit-state.editing{border-color:#d8c4f0;background:#f4edff;color:#672db2}
+.hc-form input:disabled,.hc-form select:disabled,.hc-form textarea:disabled{background:#faf9fb;color:#635c6a;opacity:1;cursor:default}
+.hc-form .hc-template-choice:disabled{cursor:default}
+.hc-form .hc-template-choice:disabled:hover{transform:none}
+.hc-btn:disabled{opacity:.48;cursor:not-allowed}
+.hc-card-foot button:disabled{opacity:.5;cursor:not-allowed}

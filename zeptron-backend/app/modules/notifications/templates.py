@@ -1,0 +1,59 @@
+"""Email templates (plain text + minimal HTML). Templates carrying secrets are redacted from the queue after sending."""
+from __future__ import annotations
+
+from html import escape
+
+SENSITIVE = {"otp", "password_reset", "staff_invite", "staff_password_reset", "cart_offer"}
+
+_OTP_PURPOSE = {
+    "register": "verify your email and create your Zeptron account",
+    "login": "sign in to Zeptron",
+    "email_change": "confirm your new email address",
+    "google_link": "link your Google account to Zeptron",
+    "storefront_apply": "publish your storefront changes",
+}
+
+
+def render(template: str, params: dict) -> tuple[str, str, str]:
+    """Returns (subject, text, html)."""
+    name = params.get("name", "")
+    if template == "otp":
+        purpose = _OTP_PURPOSE.get(params.get("purpose", ""), "continue")
+        minutes = params.get("expiresInMinutes", 5)
+        subject = f"Your Zeptron verification code: {params['code']}"
+        text = f"Use this code to {purpose}:\n\n    {params['code']}\n\nIt expires in {minutes} minutes. If you didn't ask for it, you can ignore this email."
+    elif template == "password_reset":
+        subject = "Reset your Zeptron password"
+        text = f"Hi {name},\n\nUse this link to choose a new password (valid for 1 hour):\n{params['url']}\n\nIf you didn't ask for this, ignore this email — your password is unchanged."
+    elif template == "staff_invite":
+        subject = "Welcome to Zeptron — set your password"
+        text = (
+            f"Hi {name},\n\n{params.get('invitedBy', 'An administrator')} added you to the Zeptron admin console "
+            f"as: {', '.join(params.get('roles', []))}.\n\nSet your password here (link valid for 72 hours):\n{params['url']}\n\n"
+            f"You'll sign in with this email address ({params.get('email', '')}) and your password."
+        )
+    elif template == "staff_password_reset":
+        subject = "Reset your Zeptron admin password"
+        text = f"Hi {name},\n\nAn administrator started a password reset for your account. Choose a new password here (valid for 1 hour):\n{params['url']}"
+    elif template == "quote_ack":
+        subject = f"We received your bulk quote request {params['reference']}"
+        text = f"Hi {name},\n\nThanks for your enquiry. Your reference number is {params['reference']}.\n\n{params.get('summary', '')}\n\nOur team will reply with a quote shortly."
+    elif template == "quote_new":
+        subject = f"New bulk quote request {params['reference']}"
+        text = f"{params.get('summary', '')}\n\nContact: {params.get('email', '')} / {params.get('phone', '')}\n\nOpen the admin console > Bulk quote requests to respond."
+    elif template == "quote_response":
+        subject = f"Your Zeptron quote {params['reference']}"
+        text = (
+            f"Hi {name},\n\nHere is your quote for request {params['reference']}:\n\n"
+            f"  Unit price: {params['unit']}\n  Quantity: {params['quantity']}\n  Total: {params['total']}\n  Valid until: {params['validUntil']}\n\n{params.get('terms', '')}"
+        )
+    elif template == "cart_offer":
+        subject = "A special offer on the items in your cart"
+        text = f"Hi {name},\n\nYou left something in your cart. Here is {params['discount']} off, valid until {params['expiresOn']}:\n{params['url']}\n\nThe offer is tied to your account."
+    elif template == "security_notice":
+        subject = params.get("subject", "Security notice")
+        text = params.get("message", "")
+    else:
+        raise ValueError(f"Unknown email template '{template}'")
+    html = "<p>" + escape(text).replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+    return subject, text, html

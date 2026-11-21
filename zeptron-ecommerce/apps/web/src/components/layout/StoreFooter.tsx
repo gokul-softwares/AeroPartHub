@@ -1,0 +1,62 @@
+"use client";
+
+import { Mail } from "lucide-react";
+import { SALES_EMAIL } from "@zeptron/mock-data";
+import { useUiStore } from "@zeptron/store";
+import { DEALS_CATEGORY } from "@zeptron/utils";
+import { useNav } from "@/hooks/useNav";
+import { routes } from "@/lib/routes";
+import { StoreDownloadLinks, StoreSocialLinks, storeTagline } from "./StoreBranding";
+
+export function StoreFooter() {
+  const nav = useNav();
+  const showToast = useUiStore((s) => s.showToast);
+  const setAssistantOpen = useUiStore((s) => s.setAssistantOpen);
+  const setAssistantExpanded = useUiStore((s) => s.setAssistantExpanded);
+
+  return (
+    <footer className="za-store-footer">
+      <div className="za-store-footer-main">
+        <div className="za-store-footer-brand">
+          <img src="/assets/zeptron-logo.webp" alt="Zeptron" />
+          <p>{storeTagline}</p>
+          <StoreDownloadLinks />
+        </div>
+        <div>
+          <strong>Shop</strong>
+          <button onClick={() => nav.go(routes.categories)}>All categories</button>
+          <button onClick={() => nav.category(DEALS_CATEGORY)}>Deals</button>
+          <button onClick={() => nav.explore({ source: "popular" })}>Popular products</button>
+          <button onClick={() => nav.go(routes.quotes)}>Bulk orders</button>
+        </div>
+        <div>
+          <strong>Support</strong>
+          <button onClick={() => { setAssistantOpen(true); setAssistantExpanded(true); }}>Product guide</button>
+          <button onClick={() => nav.go(routes.orders)}>Track order</button>
+          <button onClick={() => nav.go(routes.support)}>Help &amp; support</button>
+          <button onClick={() => nav.go(routes.policies)}>Shipping &amp; returns</button>
+        </div>
+        <div>
+          <strong>Company</strong>
+          <a href="https://zeptron.co/" target="_blank" rel="noopener noreferrer">About Zeptron</a>
+          <button onClick={() => nav.go(routes.policies)}>Privacy policy</button>
+          <button onClick={() => nav.go(routes.policies)}>Terms &amp; conditions</button>
+          <button onClick={() => nav.go(routes.contact)}>Contact us</button>
+        </div>
+        <div>
+          <strong>Secure payments</strong>
+          <span className="za-payment-marks">VISA&nbsp; · &nbsp;UPI&nbsp; · &nbsp;RuPay</span>
+          <small>Protected checkout for every build.</small>
+        </div>
+      </div>
+      <div className="za-store-sales-contact">
+        <div><strong>Sales team</strong><span>Bulk orders, product availability, and custom requests</span></div>
+        <a href={`mailto:${SALES_EMAIL}`}><Mail size={14} />{SALES_EMAIL}</a>
+      </div>
+      <div className="za-store-footer-bottom">
+        <span>© 2026 Zeptron. All rights reserved.</span>
+        <StoreSocialLinks onUnavailable={(name) => showToast(`${name} link is not configured in this prototype.`)} />
+      </div>
+    </footer>
+  );
+}

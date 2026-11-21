@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight, Cpu, FileText, Layers3, LifeBuoy, LockKeyhole, Search, Send, Sparkles, Truck } from "lucide-react";
+import { useAssistantStore, useUiStore } from "@zeptron/store";
+import { Heading, PageButton, Status } from "@/components/common/ui";
+import { useNav } from "@/hooks/useNav";
+import { useStoreCatalog } from "@/hooks/useStoreCatalog";
+import { routes } from "@/lib/routes";
+import { ChatMessage } from "./ChatMessage";
+
+export function AssistantPage() {
+  const nav = useNav();
+  const showToast = useUiStore((s) => s.showToast);
+  const { products } = useStoreCatalog();
+  const messages = useAssistantStore((s) => s.messages);
+  const send = useAssistantStore((s) => s.send);
+  const [draft, setDraft] = useState("");
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages]);
+
+  const motor = products.find((p) => p.id === 3);
+  const module = products.find((p) => p.id === 5);
+
+  return (
+    <>
+      <Heading title="Meet your build-sidekick" subtitle="Ask about compatibility, specs, parts, or what belongs in your next build." />
+      <div className="za-chat-layout">
+        <section className="za-card za-chat-window">
+          <div className="za-card-head">
+            <div className="za-chat-title"><span className="za-chat-avatar"><Sparkles size={16} /></span><span><h2>Zep · Zeptron product guide</h2><small>Knows the live product catalogue</small></span></div>
+            <Status>Available</Status>
+          </div>
+          <div className="za-chat-messages" ref={listRef} role="log" aria-live="polite">
+            {messages.map((message, index) => <ChatMessage key={`page-${index}`} message={message} products={products} surface="page" />)}
+            <div className="za-chat-recommendation">
+              <div className="za-eyebrow">A good starting point</div>
+              {motor && <button onClick={() => nav.product(motor.id)}><span className="za-thumb"><Cpu size={20} /></span><span><strong>TorqueLab 2207 1750KV Motor</strong><small>Works well in a 5-inch 6S build</small></span><ChevronRight size={13} /></button>}
+              {module && <button onClick={() => nav.product(module.id)}><span className="za-thumb"><Layers3 size={20} /></span><span><strong>Nexus 45A Power Module</strong><small>Match current rating to your motors</small></span><ChevronRight size={13} /></button>}
+            </div>
+          </div>
+          <form className="za-chat-input" onSubmit={(event) => { event.preventDefault(); send(draft, products); setDraft(""); }}>
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a build or product spec..." />
+            <button className="za-icon-button" type="submit" aria-label="Send message"><Send size={16} /></button>
+          </form>
+        </section>
+        <aside>
+          <section className="za-card">
+            <div className="za-card-head"><h2>Useful shortcuts</h2></div>
+            <div className="za-card-body za-quick-links">
+              <button onClick={() => nav.explore({ source: "browse" })}><Search size={14} /> Search product specs</button>
+              <button onClick={() => nav.go(routes.quotes)}><FileText size={14} /> Ask for a custom build</button>
+              <button onClick={() => nav.go(routes.orders)}><Truck size={14} /> Track an order</button>
+            </div>
+          </section>
+          <div className="za-notice" style={{ marginTop: 12 }}><LockKeyhole size={14} /><span>If your question needs a person, hand it off to Support. Your chat will be linked to a ticket reference.</span></div>
+          <PageButton primary onClick={() => { nav.go(routes.support); showToast("Support ticket TKT-2084 created."); }} icon={<LifeBuoy size={14} />}>Talk to Support</PageButton>
+        </aside>
+      </div>
+    </>
+  );
+}
