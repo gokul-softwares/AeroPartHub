@@ -38,7 +38,7 @@ def create_owner(email: str, name: str) -> str:
 
 
 def mark_paid(order_number: str) -> str:
-    """Stand-in for a verified Razorpay payment. Refuses to run in production: only M06 may confirm real payments."""
+    """Skips the payment provider entirely. Refuses to run in production: real payments are confirmed only by the provider."""
     if AppConfig.get().is_production:
         raise SystemExit("mark-paid is disabled in production.")
     from app.modules.orders.service import OrderWorkflowService
@@ -58,7 +58,8 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("expire-unpaid", help="cancel unpaid orders past their payment window and release their stock (run every minute)")
     sub.add_parser("send-notifications", help="send queued or failed-once emails (run every minute)")
     sub.add_parser("refresh-sales-stats", help="recount 30-day units sold for Popular Products (run daily)")
-    mp = sub.add_parser("mark-paid", help="DEVELOPMENT ONLY: mark an order paid until Razorpay (M06) is built")
+    sub.add_parser("reconcile-payments", help="ask the payment provider about attempts whose webhook never arrived (run every 2 minutes)")
+    mp = sub.add_parser("mark-paid", help="DEVELOPMENT ONLY: mark an order paid without going through the payment provider")
     mp.add_argument("order_number")
     args = ap.parse_args(argv)
     if args.cmd == "create-owner":
@@ -80,6 +81,10 @@ def main(argv: list[str] | None = None) -> None:
 
         with UnitOfWork() as uow:
             print(f"updated {refresh_sales_stats(uow.session)} product(s)")
+    elif args.cmd == "reconcile-payments":
+        from app.modules.payments.service import run_reconcile_open
+
+        print(f"updated {run_reconcile_open()} payment(s)")
     elif args.cmd == "mark-paid":
         print(mark_paid(args.order_number))
     Database.get_instance().close()

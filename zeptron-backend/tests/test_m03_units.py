@@ -136,6 +136,14 @@ def test_production_config_check(monkeypatch):
         _check_production_config(cfg)
     monkeypatch.setattr(cfg, "seller_gstin", "29AAPFU0939F1ZR")
     monkeypatch.setattr(cfg, "seller_address", "1 Test Road, Bengaluru")
+    with pytest.raises(RuntimeError, match="PAYMENT_PROVIDER"):
+        _check_production_config(cfg)
+    monkeypatch.setattr(cfg, "payment_provider", "razorpay")
+    with pytest.raises(RuntimeError, match="RAZORPAY_WEBHOOK_SECRET"):
+        _check_production_config(cfg)
+    monkeypatch.setattr(cfg, "razorpay_key_id", "rzp_live_x")
+    monkeypatch.setattr(cfg, "razorpay_key_secret", "s" * 20)
+    monkeypatch.setattr(cfg, "razorpay_webhook_secret", "w" * 20)
     _check_production_config(cfg)
 
 

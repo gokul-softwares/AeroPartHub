@@ -320,3 +320,4 @@ class AuditEvent(Base):
 from app import models_auth  # noqa: E402,F401
 from app import models_commerce  # noqa: E402,F401
 from app import models_orders  # noqa: E402,F401
+from app import models_payments  # noqa: E402,F401

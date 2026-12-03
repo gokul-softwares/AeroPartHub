@@ -41,6 +41,8 @@ PREFIXES = {
     "shipment_event": "she",
     "replacement": "rpl",
     "evidence": "evd",
+    "payment": "pay",
+    "payment_event": "pev",
 }
 
 

@@ -22,8 +22,10 @@ from app.modules.catalogue import router as catalogue_router
 from app.modules.checkout import router as checkout_router
 from app.modules.orders import admin_router as orders_admin_router
 from app.modules.orders import router as orders_router
+from app.modules.payments import router as payments_router
 from app.modules.quotes import router as quotes_router
 from app.modules.notifications.channels import EmailChannelFactory
+from app.modules.payments.gateway import PaymentGatewayFactory
 from app.modules.staff import router as staff_router
 
 API_PREFIX = "/api/v1"
@@ -51,6 +53,10 @@ def _check_production_config(settings) -> None:
         problems.append("SIGNING_SECRET must be set to a long random secret")
     if not settings.seller_gstin or not settings.seller_address:
         problems.append("SELLER_GSTIN and SELLER_ADDRESS must be set (they are printed on GST invoices)")
+    if settings.payment_provider != "razorpay":
+        problems.append("PAYMENT_PROVIDER must be 'razorpay'")
+    elif not (settings.razorpay_key_id and settings.razorpay_key_secret and settings.razorpay_webhook_secret):
+        problems.append("RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET must be set")
     if settings.social_provider == "mock":
         problems.append("SOCIAL_PROVIDER must not be 'mock'")
     if problems:
@@ -60,6 +66,7 @@ def _check_production_config(settings) -> None:
 def create_app() -> FastAPI:
     settings = AppConfig.get()
     _check_production_config(settings)
+    PaymentGatewayFactory.create()  # an unknown or unsafe payment provider fails at start-up
     EmailChannelFactory.create()  # unknown / disallowed email provider -> fail at start-up, not on first signup
     app = FastAPI(
         title="Zeptron API", version="1.0.0", lifespan=lifespan,
@@ -101,6 +108,7 @@ def create_app() -> FastAPI:
     app.include_router(checkout_router.router, prefix=API_PREFIX)
     app.include_router(orders_router.router, prefix=API_PREFIX)
     app.include_router(orders_admin_router.router, prefix=API_PREFIX)
+    app.include_router(payments_router.router, prefix=API_PREFIX)
     app.include_router(quotes_router.router, prefix=API_PREFIX)
     app.include_router(commerce_admin_router.router, prefix=API_PREFIX)
     if STATIC_DIR.exists():

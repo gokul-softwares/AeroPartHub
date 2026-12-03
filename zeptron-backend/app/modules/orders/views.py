@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models_auth import Customer
 from app.models_commerce import Order, OrderLine
+from app.models_payments import Payment
 from app.models_orders import Invoice, OrderEvent, OrderNote, ReplacementEvidence, ReplacementRequest, Shipment, ShipmentEvent
 from app.modules.catalogue import queries as catalogue_queries
 from app.modules.checkout.cart import max_sellable
@@ -148,10 +149,19 @@ class OrderViews:
             **summary, "lines": lines, "supply": o.supply_type, "coupon": o.coupon_code, "gstin": o.gstin, "shippingAddress": o.shipping_address, "billingAddress": o.billing_address,
             "totals": {"subtotalPaise": o.subtotal_paise, "discountPaise": o.discount_paise, "shippingPaise": o.shipping_paise, "taxPaise": o.tax_paise, "totalPaise": o.total_paise,
                        "taxablePaise": o.taxable_paise, "cgstPaise": o.cgst_paise, "sgstPaise": o.sgst_paise, "igstPaise": o.igst_paise},
-            "paymentDeadline": o.payment_deadline if o.payment_status == "pending" else None, "payment": None, "cancelReason": o.cancel_reason, "deliveredAt": o.delivered_at,
+            "paymentDeadline": o.payment_deadline if o.payment_status == "pending" else None, "payment": self.latest_payment(o), "cancelReason": o.cancel_reason, "deliveredAt": o.delivered_at,
             "replacesOrderNumber": replaced.order_number if replaced else None,
             "invoice": {"number": invoice.number, "issuedAt": invoice.issued_at} if invoice else None,
         }
+
+    def latest_payment(self, o: Order) -> dict[str, Any] | None:
+        from app.modules.payments.service import payment_view
+
+        latest = self.s.execute(select(Payment).where(Payment.order_id == o.id).order_by(Payment.attempt.desc()).limit(1)).scalar_one_or_none()
+        if latest is None:
+            return None
+        view = payment_view(latest, o)
+        return {k: view[k] for k in ("id", "status", "method", "attempt", "amountPaise", "failureMessage", "retryUntil", "paidAt")}
 
     def customer_detail(self, o: Order) -> dict[str, Any]:
         view = self._base_detail(o)
@@ -164,6 +174,8 @@ class OrderViews:
         return view
 
     def admin_detail(self, o: Order) -> dict[str, Any]:
+        from app.modules.payments.service import payment_view
+
         view = self._base_detail(o)
         c = self.s.get(Customer, o.customer_id)
         notes = self.s.execute(select(OrderNote).where(OrderNote.order_id == o.id).order_by(OrderNote.created_at, OrderNote.id)).scalars()
@@ -171,6 +183,7 @@ class OrderViews:
             customer={"id": c.id, "fullName": c.full_name, "email": c.email, "phone": o.shipping_address.get("phone"), "type": c.account_type},
             shipments=self.shipments(o.id, staff=True), events=self.timeline(o.id, staff=True), replacementRequests=self.replacements_for(o.id, staff=True),
             notes=[{"id": n.id, "author": n.staff_name, "body": n.body, "at": n.created_at} for n in notes],
+            payments=[payment_view(p, o, staff=True) for p in self.s.execute(select(Payment).where(Payment.order_id == o.id).order_by(Payment.attempt)).scalars()],
             allowedTransitions=allowed_transitions(o), channel=o.channel, customerNote=o.notes, version=o.version,
             # no refunds exist in scope: staff settle money taken for a cancelled order outside the system
             paymentReversalPending=o.status == "cancelled" and o.payment_status == "paid",

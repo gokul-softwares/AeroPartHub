@@ -133,6 +133,6 @@ class StorefrontService:
             "replacementWindowDays": c.replacement_window_days,
             "supportEmail": c.support_email, "salesEmail": c.sales_email, "supportPhone": c.support_phone,
             "taxInclusivePrices": c.tax_inclusive_prices,
-            "paymentMethods": ["upi", "card", "netbanking"],
+            "paymentMethods": ["upi", "card", "netbanking", "wallet"],
             "currency": "INR",
         }

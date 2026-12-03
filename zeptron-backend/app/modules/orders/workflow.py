@@ -18,6 +18,7 @@ from app.core.errors import ApiError
 from app.core.ids import new_id
 from app.models_commerce import CartOffer, Coupon, CouponRedemption, Order
 from app.models_orders import OrderEvent
+from app.models_payments import Payment
 from app.modules.inventory.service import InventoryReservationService
 
 TRANSITIONS: dict[str, tuple[str, ...]] = {
@@ -92,6 +93,7 @@ def cancel_order_record(session: Session, order: Order, actor: Actor, *, reason:
         offer = session.get(CartOffer, order.offer_id)
         if offer and offer.state == "redeemed":
             offer.state = "sent" if offer.expires_at > utcnow() else "expired"
+    session.execute(update(Payment).where(Payment.order_id == order.id, Payment.status.in_(('created', 'pending'))).values(status="expired"))
     if payment_status:
         order.payment_status = payment_status
     session.flush()

@@ -13,7 +13,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import select, text
+from sqlalchemy import exists, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -24,6 +24,7 @@ from app.core.ids import new_id
 from app.models import Product
 from app.models_auth import Address, Customer
 from app.models_commerce import AbandonedCart, Cart, CartOffer, CouponRedemption, Order, OrderLine, StockReservation
+from app.models_payments import Payment
 from app.modules.accounts.india import is_valid_gstin
 from app.modules.catalogue.service import CatalogueService
 from app.modules.checkout.cart import CartService, Computation
@@ -286,17 +287,20 @@ class CheckoutService:
             "lines": [{"id": l.id, "productId": l.product_id, "sku": l.sku, "name": l.name, "image": l.image_url, "quantity": l.quantity, "unitPaise": l.unit_paise, "discountPaise": l.discount_paise,
                        "taxablePaise": l.taxable_paise, "cgstPaise": l.cgst_paise, "sgstPaise": l.sgst_paise, "igstPaise": l.igst_paise, "linePaise": l.line_paise, "preOrder": l.pre_order, "expectedAvailableOn": l.expected_on}
                       for l in lines],
-            "payment": None,  # payment initiation arrives with module M06
+            "payment": None,  # start one with POST /orders/{orderNumber}/payments
         }
 
 
 def expire_unpaid_orders(limit: int = 200) -> int:
     """Cancel orders whose payment window passed: release reserved stock and the coupon use, free the offer. Safe to re-run."""
     n = 0
+    cfg = AppConfig.get()
     with UnitOfWork() as uow:
         s = uow.session
+        in_flight = exists().where(Payment.order_id == Order.id, Payment.status == "pending", Payment.updated_at > _now() - timedelta(minutes=cfg.payment_grace_minutes))
         due = s.execute(
-            select(Order).where(Order.status == "placed", Order.payment_status == "pending", Order.payment_deadline < _now()).order_by(Order.payment_deadline).limit(limit).with_for_update(skip_locked=True)
+            select(Order).where(Order.status == "placed", Order.payment_status == "pending", Order.payment_deadline < _now(), ~in_flight)
+            .order_by(Order.payment_deadline).limit(limit).with_for_update(skip_locked=True)
         ).scalars().all()
         for o in due:
             cancel_order_record(s, o, Actor.system(), reason="payment_timeout", payment_status="expired")

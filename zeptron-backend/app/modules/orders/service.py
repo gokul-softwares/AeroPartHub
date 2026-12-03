@@ -16,6 +16,7 @@ from app.core.errors import conflict, not_found, unprocessable
 from app.core.ids import new_id
 from app.models_commerce import Order, OrderLine
 from app.models_orders import ReplacementRequest, Shipment, ShipmentEvent
+from app.models_payments import Payment
 from app.modules.inventory.service import InventoryReservationService
 from app.modules.orders.invoices import InvoiceService
 from app.modules.orders.notify import order_email, replacement_email
@@ -109,6 +110,8 @@ class OrderWorkflowService:
         if order.status != "placed" or order.payment_status != "pending":
             # no refund exists in the current scope, so paid orders are cancelled only by staff, who arrange any reversal
             raise conflict("order_not_cancellable", "This order can no longer be cancelled online. Please contact support.")
+        if self.s.execute(select(Payment.id).where(Payment.order_id == order.id, Payment.status == "pending")).first():
+            raise conflict("payment_in_progress", "A payment for this order is being processed. Please wait a moment.")
         cancel_order_record(self.s, order, self.actor, reason=reason, payment_status="expired")
         order_email(self.uow, "order_cancelled", order, reason=reason)
         return order

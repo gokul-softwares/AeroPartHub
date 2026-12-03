@@ -62,6 +62,16 @@ class Settings(BaseSettings):
     abandonment_hours_under_5k: int = 120
     offer_valid_hours: int = 72
 
+    # ── payments (M06) ──
+    payment_provider: str = "mock"  # razorpay | mock (development and tests only)
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""  # separate from the key secret; set in the Razorpay dashboard
+    razorpay_base_url: str = "https://api.razorpay.com/v1"
+    payment_gateway_timeout_seconds: float = 8.0
+    payment_grace_minutes: int = 5  # an attempt the customer is mid-way through keeps the order alive this long past the deadline
+    payment_reconcile_after_minutes: int = 2
+
     # ── email delivery (full notifications arrive with M10) ──
     email_provider: str = "console"  # console | smtp | memory
     email_from: str = "Zeptron <no-reply@zeptron.co>"

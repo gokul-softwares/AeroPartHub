@@ -64,6 +64,14 @@ def render(template: str, params: dict) -> tuple[str, str, str]:
         subject = f"Order {params['orderNumber']} cancelled"
         reason = {"payment_timeout": "payment was not completed in time"}.get(params.get("reason", ""), params.get("reason", ""))
         text = f"Hi {name},\n\nOrder {params['orderNumber']} has been cancelled. Reason: {reason}\n\nIf you have already paid, our support team will contact you.\n\nView your order: {params['url']}"
+    elif template == "payment_failed":
+        subject = f"Payment for order {params['orderNumber']} did not go through"
+        text = f"Hi {name},\n\nYour payment for order {params['orderNumber']} was not completed: {params['reason']}\n\nYou can try again until {params['retryUntil']}. After that the order is cancelled and the items are released.\n\nTry again: {params['url']}"
+    elif template == "payment_alert":
+        subject = f"Payment needs review: order {params['orderNumber']}"
+        reason = {"late_capture": "money was taken after the order was cancelled or expired", "duplicate_payment": "the order had already been paid", "amount_mismatch": "the amount received differs from the order total",
+                  "refunded_at_provider": "the payment was refunded at the provider"}.get(params["reason"], params["reason"])
+        text = f"Order {params['orderNumber']}: {reason}.\n\nPayment: {params['paymentId']} ({params['providerPaymentId']})\nAmount: {params['amount']}\n\nNo automatic refund exists. Settle it with the customer and Razorpay, then record the outcome as an order note."
     elif template == "replacement_update":
         subject = f"Replacement request {params['reference']}: {params['status']}"
         text = f"Hi {name},\n\n{params['message']}\n\nReference: {params['reference']}"
