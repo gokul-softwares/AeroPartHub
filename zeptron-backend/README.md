@@ -1,14 +1,14 @@
 # Zeptron backend (FastAPI)
 
 REST API for the Zeptron storefront and admin console. Built module by module following the FRD
-(`Zeptron_FRD`, modules M01–M16). **Implemented so far: M01 Homepage, M02 Product Catalogue & Search, M03 User Management & Roles, M04 Cart & Checkout.**
+(`Zeptron_FRD`, modules M01–M16). **Implemented so far: M01 Homepage, M02 Product Catalogue & Search, M03 User Management & Roles, M04 Cart & Checkout, M05 Order Management** (parts of FR-039 and FR-041–043 are open; see the M05 notes).
 
 | | |
 |---|---|
 | Stack | Python 3.12 · FastAPI · SQLAlchemy 2 · PostgreSQL 16 · Alembic · Pydantic v2 · pytest |
 | API base | `/api/v1` — interactive docs at `/api/v1/docs`, schema at `/api/v1/openapi.json` |
 | Contract | [docs/api](docs/api/README.md) (the hand-written `openapi.yaml` is the target contract; the running app's schema is generated from code) |
-| Design | [docs/design](docs/design/README.md) (ER + class design) · FRD coverage: [M01/M02](docs/modules/M01-M02.md) · [M03](docs/modules/M03.md) · [M04](docs/modules/M04.md) |
+| Design | [docs/design](docs/design/README.md) (ER + class design) · FRD coverage: [M01/M02](docs/modules/M01-M02.md) · [M03](docs/modules/M03.md) · [M04](docs/modules/M04.md) · [M05](docs/modules/M05.md) |
 
 ## Run it
 
@@ -29,7 +29,7 @@ docker compose up -d db                                   # PostgreSQL on :5433 
 .venv\Scripts\python -m alembic upgrade head              # create tables
 .venv\Scripts\python -m app.seed.run --reset              # 48 products, 23 categories, deals, 12.5k reviews
 .venv\Scripts\python -m uvicorn app.main:app --reload     # http://localhost:8000/api/v1/docs
-.venv\Scripts\python -m pytest                            # 213 tests; each test module gets its own throw-away database
+.venv\Scripts\python -m pytest                            # 244 tests; each test module gets its own throw-away database
 ```
 
 Admin endpoints (`/api/v1/admin/**`) need a **staff session**. The development seed creates staff (password `Zeptron@123`, never
@@ -38,7 +38,8 @@ Sign in with `POST /api/v1/auth/staff/login` (add `X-Client: mobile` to receive 
 `EMAIL_PROVIDER=console` (the default) OTPs and links are printed in the server log. Production: create the first Owner with
 `python -m app.cli create-owner --email you@zeptron.co --name "Your Name"`.
 
-Scheduled jobs (cron / any scheduler): `python -m app.cli expire-unpaid` every minute, `python -m app.cli detect-abandoned` every ~15 minutes.
+Scheduled jobs (cron / any scheduler): `python -m app.cli expire-unpaid` and `send-notifications` every minute, `detect-abandoned` every ~15 minutes, `refresh-sales-stats` daily.
+Until Razorpay (M06) is built, `python -m app.cli mark-paid <order number>` marks a development order as paid (disabled in production).
 Try the whole shopping flow against a running server: `python scripts/smoke_checkout.py`.
 
 ## Layout
@@ -68,17 +69,18 @@ app/
     shipping/                carrier interface + rate card (DTDC adapter arrives in M07)
     inventory/               stock reservation for checkout
     quotes/                  bulk quote requests (public form, staff queue)
+    orders/                  order workflow, tracking, GST invoices + PDF, replacements, reorder, /me/orders and /admin/orders routes
     marketing/               deals, coupons admin, abandoned carts + offers
     notifications/           email queue + EmailChannel factory (console / smtp / memory)
     admin_router.py          all /admin routes of M01/M02
   seed/                      ports the front end's mock data (+ design images in static/images)
-migrations/                  Alembic (0001 = M01+M02, 0002 = M03, 0003 = M04)
+migrations/                  Alembic (0001 = M01+M02, 0002 = M03, 0003 = M04, 0004 = M05)
 tests/                       unit · public API · admin API
 ```
 
 Patterns in use (see [class design](docs/design/class-diagram.md)): Singleton (`Database`, `AppConfig`), Unit of Work with
 after-commit hooks, Factory + Adapter (`EmailChannelFactory`, `SocialProviderFactory`), State (staff lifecycle), Strategy-ready
-services, transactional audit and an email outbox. Payment and shipping factories arrive with M06/M07.
+services, transactional audit and an email outbox. The payment factory and the DTDC adapter arrive with M06/M07.
 
 ## Endpoints delivered (M01 + M02)
 

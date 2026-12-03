@@ -13,7 +13,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import select, text, update
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -30,6 +30,8 @@ from app.modules.checkout.cart import CartService, Computation
 from app.modules.checkout.coupons import CartLineFacts, CouponService
 from app.modules.checkout.pricing import PriceLineIn, PricedCart, price_cart
 from app.modules.inventory.service import InventoryReservationService
+from app.modules.orders.notify import order_email
+from app.modules.orders.workflow import Actor, add_event, cancel_order_record
 from app.modules.shipping.carriers import ShippingCarrierFactory
 
 PREVIEW_TTL = timedelta(minutes=15)
@@ -223,6 +225,7 @@ class CheckoutService:
         )
         self.s.add(order)
         self.s.flush()
+        add_event(self.s, order, None, "placed", Actor("customer", self.cid))
 
         # 1) stock: reserve every non-pre-order line (locks stock rows in a fixed order -> no oversell, no deadlock)
         wants: dict[str, int] = {}
@@ -295,14 +298,8 @@ def expire_unpaid_orders(limit: int = 200) -> int:
         due = s.execute(
             select(Order).where(Order.status == "placed", Order.payment_status == "pending", Order.payment_deadline < _now()).order_by(Order.payment_deadline).limit(limit).with_for_update(skip_locked=True)
         ).scalars().all()
-        inv = InventoryReservationService(s)
         for o in due:
-            inv.release_order(o.id)
-            s.execute(update(CouponRedemption).where(CouponRedemption.order_id == o.id, CouponRedemption.released_at.is_(None)).values(released_at=_now()))
-            if o.offer_id:
-                offer = s.get(CartOffer, o.offer_id)
-                if offer and offer.state == "redeemed":
-                    offer.state = "sent" if offer.expires_at > _now() else "expired"
-            o.status, o.payment_status, o.cancel_reason, o.version = "cancelled", "expired", "payment_timeout", o.version + 1
+            cancel_order_record(s, o, Actor.system(), reason="payment_timeout", payment_status="expired")
+            order_email(uow, "order_cancelled", o, reason="payment_timeout")
             n += 1
     return n

@@ -319,3 +319,4 @@ class AuditEvent(Base):
 # Register M03 tables on the shared metadata (must stay at the bottom: models_auth imports from this module).
 from app import models_auth  # noqa: E402,F401
 from app import models_commerce  # noqa: E402,F401
+from app import models_orders  # noqa: E402,F401

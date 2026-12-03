@@ -50,6 +50,23 @@ def render(template: str, params: dict) -> tuple[str, str, str]:
     elif template == "cart_offer":
         subject = "A special offer on the items in your cart"
         text = f"Hi {name},\n\nYou left something in your cart. Here is {params['discount']} off, valid until {params['expiresOn']}:\n{params['url']}\n\nThe offer is tied to your account."
+    elif template == "order_confirmed":
+        subject = f"Order {params['orderNumber']} confirmed"
+        text = f"Hi {name},\n\nWe received your payment of {params['total']} for order {params['orderNumber']}.\n\nView your order: {params['url']}"
+    elif template in ("order_shipped", "order_out_for_delivery", "order_delivered"):
+        headline = {"order_shipped": "has been shipped", "order_out_for_delivery": "is out for delivery", "order_delivered": "has been delivered"}[template]
+        subject = f"Order {params['orderNumber']} {headline}"
+        tracking = f"\n\nCourier: {params['carrier'].upper()}\nTracking number: {params['awb']}"
+        if params.get("trackingUrl"):
+            tracking += f"\nTrack: {params['trackingUrl']}"
+        text = f"Hi {name},\n\nYour order {params['orderNumber']} {headline}.{tracking}\n\nView your order: {params['url']}"
+    elif template == "order_cancelled":
+        subject = f"Order {params['orderNumber']} cancelled"
+        reason = {"payment_timeout": "payment was not completed in time"}.get(params.get("reason", ""), params.get("reason", ""))
+        text = f"Hi {name},\n\nOrder {params['orderNumber']} has been cancelled. Reason: {reason}\n\nIf you have already paid, our support team will contact you.\n\nView your order: {params['url']}"
+    elif template == "replacement_update":
+        subject = f"Replacement request {params['reference']}: {params['status']}"
+        text = f"Hi {name},\n\n{params['message']}\n\nReference: {params['reference']}"
     elif template == "security_notice":
         subject = params.get("subject", "Security notice")
         text = params.get("message", "")

@@ -34,6 +34,13 @@ PREFIXES = {
     "offer": "cof",
     "abandoned": "acr",
     "quote": "bqt",
+    "order_event": "ore",
+    "order_note": "orn",
+    "invoice": "inv",
+    "shipment": "shp",
+    "shipment_event": "she",
+    "replacement": "rpl",
+    "evidence": "evd",
 }
 
 

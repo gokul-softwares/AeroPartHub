@@ -1,5 +1,6 @@
-"""Stock reservation for checkout. `available = on_hand - reserved`; stock rows are locked in a fixed order so concurrent
-checkouts cannot oversell and cannot deadlock. (Ledger adjustments, receipts and alerts arrive with the inventory module.)"""
+"""Stock reservation and dispatch. `available = on_hand - reserved`; stock rows are locked in a fixed order so concurrent
+checkouts cannot oversell and cannot deadlock. A reservation goes held (unpaid) -> committed (paid) -> dispatched, or released.
+Dispatch is the only step here that changes `on_hand`, and it writes a ledger row. (Adjustments, receipts and alerts arrive with M09.)"""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import conflict
 from app.core.ids import new_id
-from app.models import InventoryLevel
+from app.models import InventoryLevel, StockLedger
 from app.models_commerce import StockReservation
 
 
@@ -45,8 +46,8 @@ class InventoryReservationService:
         return out
 
     def release_order(self, order_id: str) -> int:
-        """Give back every held reservation of an order (cancel / payment timeout). Idempotent."""
-        held = list(self.s.execute(select(StockReservation).where(StockReservation.order_id == order_id, StockReservation.state == "held").order_by(StockReservation.product_id).with_for_update()).scalars())
+        """Give back every undispatched reservation of an order (cancel / payment timeout). Idempotent."""
+        held = self._open(order_id, ("held", "committed"))
         for res in held:
             lvl = self.s.execute(select(InventoryLevel).where(InventoryLevel.product_id == res.product_id).with_for_update()).scalar_one()
             lvl.reserved = max(lvl.reserved - res.quantity, 0)
@@ -54,3 +55,30 @@ class InventoryReservationService:
             res.state = "released"
         self.s.flush()
         return len(held)
+
+    def _open(self, order_id: str, states: tuple[str, ...]) -> list[StockReservation]:
+        stmt = select(StockReservation).where(StockReservation.order_id == order_id, StockReservation.state.in_(states)).order_by(StockReservation.product_id).with_for_update()
+        return list(self.s.execute(stmt).scalars())
+
+    def commit_order(self, order_id: str) -> None:
+        """Payment received: the hold no longer expires."""
+        for res in self._open(order_id, ("held",)):
+            res.state = "committed"
+        self.s.flush()
+
+    def reserved_products(self, order_id: str) -> set[str]:
+        return {r.product_id for r in self._open(order_id, ("held", "committed"))}
+
+    def dispatch(self, order_id: str, *, ledger_type: str, actor_id: str | None, note: str, request_id: str | None = None) -> None:
+        """Goods leave the warehouse: reduce on_hand and reserved together and write one ledger row per product."""
+        for res in self._open(order_id, ("held", "committed")):
+            lvl = self.s.execute(select(InventoryLevel).where(InventoryLevel.product_id == res.product_id).with_for_update()).scalar_one()
+            if lvl.on_hand < res.quantity:
+                raise conflict("stock_unavailable", "Recorded stock is lower than the quantity being dispatched.")
+            lvl.reserved = max(lvl.reserved - res.quantity, 0)
+            lvl.on_hand -= res.quantity
+            lvl.version += 1
+            res.state = "dispatched"
+            self.s.add(StockLedger(id=new_id("ledger"), product_id=res.product_id, type=ledger_type, delta=-res.quantity, balance_after=lvl.on_hand,
+                                   reason=ledger_type, note=note, actor_type="staff" if actor_id else "system", actor_id=actor_id, request_id=request_id))
+        self.s.flush()

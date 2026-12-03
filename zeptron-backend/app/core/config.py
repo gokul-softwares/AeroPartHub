@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     seller_gstin: str = ""
     seller_state_code: str = "29"  # place of supply is intra-state when the shipping state matches this (owner to confirm)
     seller_address: str = ""
+    invoice_prefix: str = "ZP"
+    invoice_issue_at: str = "packed"  # processing | packed — the FRD says "on confirmation"; owner/accountant to confirm
+    evidence_max_bytes: int = 5 * 1024 * 1024  # replacement photos
+    evidence_max_files: int = 5
     shipping_gst_rate_percent: float = 18.0  # GST on freight; shipping is quoted tax-inclusive
     max_quantity_per_line: int = 50
     preorder_max_quantity: int = 10

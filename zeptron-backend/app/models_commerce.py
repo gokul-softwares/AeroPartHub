@@ -165,12 +165,16 @@ class QuoteResponse(Base):
 
 
 class Order(Base):
-    """Created by checkout in `placed` / payment `pending`. Status workflow is M05; payment is M06."""
+    """Created by checkout in `placed` / payment `pending`; the workflow lives in modules/orders (M05), payment in M06.
+
+    A replacement order (`kind='replacement'`) is a zero-value order linked to the original; it needs no payment."""
 
     __tablename__ = "orders"
     id: Mapped[str] = mapped_column(Text, primary_key=True)
     order_number: Mapped[str] = mapped_column(Text, nullable=False, unique=True)  # ZP-######
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False, default="sale", server_default="sale")  # sale | replacement
+    replaces_order_id: Mapped[str | None] = mapped_column(ForeignKey("orders.id"))
     status: Mapped[str] = mapped_column(Text, nullable=False, default="placed")
     payment_status: Mapped[str] = mapped_column(Text, nullable=False, default="pending")
     supply_type: Mapped[str] = mapped_column(Text, nullable=False)  # intra_state | inter_state
@@ -199,12 +203,16 @@ class Order(Base):
     payment_deadline: Mapped[datetime] = mapped_column(TZ, nullable=False)
     cancel_reason: Mapped[str | None] = mapped_column(Text)
     placed_at: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
+    paid_at: Mapped[datetime | None] = mapped_column(TZ)
+    delivered_at: Mapped[datetime | None] = mapped_column(TZ)
+    cancelled_at: Mapped[datetime | None] = mapped_column(TZ)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
     __table_args__ = (
         UniqueConstraint("customer_id", "idempotency_key", name="uq_orders_customer_idempotency"),
         CheckConstraint("status IN ('placed','processing','packed','shipped','delivered','cancelled')", name="status_valid"),
-        CheckConstraint("payment_status IN ('pending','paid','failed','expired')", name="payment_status_valid"),
+        CheckConstraint("payment_status IN ('pending','paid','failed','expired','not_required')", name="payment_status_valid"),
+        CheckConstraint("kind IN ('sale','replacement')", name="kind_valid"),
         Index("ix_orders_customer_placed", "customer_id", "placed_at"),
         Index("ix_orders_status_placed", "status", "placed_at"),
         Index("ix_orders_unpaid_deadline", "payment_deadline", postgresql_where=text("status = 'placed' AND payment_status = 'pending'")),
@@ -244,12 +252,12 @@ class StockReservation(Base):
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
-    state: Mapped[str] = mapped_column(Text, nullable=False, default="held")  # held | committed | released
+    state: Mapped[str] = mapped_column(Text, nullable=False, default="held")  # held | committed | dispatched | released
     expires_at: Mapped[datetime] = mapped_column(TZ, nullable=False)
     created_at: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
 
     __table_args__ = (
-        CheckConstraint("state IN ('held','committed','released')", name="state_valid"),
+        CheckConstraint("state IN ('held','committed','dispatched','released')", name="state_valid"),
         Index("ix_reservations_order", "order_id"),
         Index("ix_reservations_held_expiry", "expires_at", postgresql_where=text("state = 'held'")),
     )

@@ -132,6 +132,10 @@ def test_production_config_check(monkeypatch):
     monkeypatch.setattr(cfg, "signing_secret", "y" * 40)
     monkeypatch.setattr(cfg, "cookie_secure", True)
     monkeypatch.setattr(cfg, "social_provider", "google")
+    with pytest.raises(RuntimeError, match="SELLER_GSTIN"):
+        _check_production_config(cfg)
+    monkeypatch.setattr(cfg, "seller_gstin", "29AAPFU0939F1ZR")
+    monkeypatch.setattr(cfg, "seller_address", "1 Test Road, Bengaluru")
     _check_production_config(cfg)
 
 

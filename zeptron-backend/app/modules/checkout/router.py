@@ -13,7 +13,7 @@ from app.core.database import UnitOfWork, get_uow
 from app.core.errors import ApiError, not_found
 from app.core.ratelimit import rate_limit
 from app.core.security import CustomerContext, get_customer, get_optional_customer
-from app.models_commerce import CartOffer, Order
+from app.models_commerce import CartOffer
 from app.modules.accounts.service import AccountService
 from app.modules.checkout.cart import CartService, token_hash
 from app.modules.checkout.service import CheckoutService, read_preview
@@ -222,13 +222,3 @@ def place_order(dto: PlaceOrderIn, request: Request, idempotency_key: str | None
     body = {"shippingAddressId": dto.shipping_address_id, "billingAddressId": dto.billing_address_id, "gstin": dto.gstin, "couponCode": dto.coupon_code, "notes": dto.notes, "previewToken": dto.preview_token}
     view, created = CheckoutService(uow, me.id, _channel(request)).place_order(body, idempotency_key)
     return _json({"order": view}, 201 if created else 200, {"Idempotent-Replayed": "false" if created else "true"})
-
-
-@router.get("/me/orders/{order_number}", tags=["Orders"], summary="Order confirmation view (full order management arrives with M05)")
-def my_order(order_number: str, uow: UnitOfWork = Depends(get_uow), me: CustomerContext = Depends(get_customer)):
-    from sqlalchemy import select
-
-    o = uow.session.execute(select(Order).where(Order.order_number == order_number, Order.customer_id == me.id)).scalar_one_or_none()
-    if o is None:
-        raise not_found("order_not_found", "Order not found.")
-    return _json(CheckoutService(uow, me.id).order_view(o))
