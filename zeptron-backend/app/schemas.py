@@ -114,6 +114,9 @@ class ProductAdminOut(ProductDetailOut):
     publication: Literal["draft", "on_sale", "stopped"]
     cost_paise: int | None = None
     weight_grams: int | None = None
+    length_cm: int | None = None
+    width_cm: int | None = None
+    height_cm: int | None = None
     best_seller: bool
     pre_order: bool
     pre_order_expected_on: date | None = None
@@ -269,6 +272,9 @@ class ProductCreate(StrictModel):
     hsn: str | None = None
     replacement_window_days: int = Field(default=7, ge=0, le=60)
     weight_grams: int | None = Field(default=None, ge=1, le=100000)
+    length_cm: int | None = Field(default=None, ge=1, le=300)
+    width_cm: int | None = Field(default=None, ge=1, le=300)
+    height_cm: int | None = Field(default=None, ge=1, le=300)
     best_seller: bool = False
     pre_order: bool = False
     pre_order_expected_on: date | None = None
@@ -298,6 +304,9 @@ class ProductUpdate(StrictModel):
     hsn: str | None = None
     replacement_window_days: int | None = Field(default=None, ge=0, le=60)
     weight_grams: int | None = Field(default=None, ge=1, le=100000)
+    length_cm: int | None = Field(default=None, ge=1, le=300)
+    width_cm: int | None = Field(default=None, ge=1, le=300)
+    height_cm: int | None = Field(default=None, ge=1, le=300)
     best_seller: bool | None = None
     pre_order: bool | None = None
     pre_order_expected_on: date | None = None

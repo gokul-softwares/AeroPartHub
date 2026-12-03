@@ -18,6 +18,7 @@ from app.modules.accounts.service import AccountService
 from app.modules.checkout.cart import CartService, token_hash
 from app.modules.checkout.service import CheckoutService, read_preview
 from app.modules.shipping.carriers import ShippingCarrierFactory
+from app.modules.shipping.delivery import serviceability_view
 from app.schemas import StrictModel
 
 router = APIRouter()
@@ -202,7 +203,7 @@ def move_to_cart(product_id: str, uow: UnitOfWork = Depends(get_uow), me: Custom
 @router.post("/checkout/serviceability", tags=["Checkout"], summary="Can we deliver to this PIN code, and how long does it take?", dependencies=[Depends(rate_limit("serviceability", 60, 60))])
 def serviceability(dto: ServiceabilityIn, uow: UnitOfWork = Depends(get_uow)):
     r = ShippingCarrierFactory.create(uow.session).check_serviceability(dto.postal_code)
-    return _json({"postalCode": r.postal_code, "serviceable": r.serviceable, "etaDays": {"min": r.eta_min, "max": r.eta_max} if r.serviceable else None, "reason": r.reason})
+    return _json(serviceability_view(r))
 
 
 @router.post("/checkout/preview", tags=["Checkout"], summary="Authoritative order summary: items, discount, shipping, GST split, total (not a reservation)")

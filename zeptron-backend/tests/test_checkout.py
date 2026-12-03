@@ -27,7 +27,8 @@ def ready(client, admin, **kw):
 # ───────────────────────── serviceability ─────────────────────────
 def test_serviceability_by_pincode(client, admin):
     ok = client.post(f"{API}/checkout/serviceability", json={"postalCode": "560038"})
-    assert ok.status_code == 200 and ok.json() == {"postalCode": "560038", "serviceable": True, "etaDays": {"min": 3, "max": 7}, "reason": None}
+    assert ok.status_code == 200 and {k: v for k, v in ok.json().items() if k != "estimatedDelivery"} == {"postalCode": "560038", "serviceable": True, "etaDays": {"min": 3, "max": 7}, "reason": None}
+    assert ok.json()["estimatedDelivery"]["from"] < ok.json()["estimatedDelivery"]["to"]
     assert client.post(f"{API}/checkout/serviceability", json={"postalCode": "12"}).status_code == 422
     assert client.post(f"{API}/checkout/serviceability", json={"postalCode": "012345"}).json()["serviceable"] is False
     # the owner can block areas the courier does not serve
@@ -65,7 +66,8 @@ def test_preview_intra_state_gst_split_shipping_and_totals(client, admin):
     assert (line["taxablePaise"], line["cgstPaise"], line["sgstPaise"], line["igstPaise"], line["linePaise"], line["gstRatePercent"], line["hsn"]) == (169492, 15254, 15254, 0, 200000, 18.0, "8507")
     assert v["gstBreakup"] == {"taxablePaise": 169492 + 5085, "cgstPaise": 15254 + 457, "sgstPaise": 15254 + 458, "igstPaise": 0} and v["taxPaise"] == 31423
     assert v["gstBreakup"]["taxablePaise"] + v["taxPaise"] == v["totalPaise"]  # FR-038: the total is the sum of its components
-    assert v["shipping"] == {"carrier": "ratecard", "serviceable": True, "free": False, "etaDays": {"min": 3, "max": 7}, "weightGrams": 300, "single_option": True}  # one standard option, no method choice
+    assert {k: x for k, x in v["shipping"].items() if k != "estimatedDelivery"} == {"carrier": "ratecard", "serviceable": True, "free": False, "etaDays": {"min": 3, "max": 7}, "weightGrams": 300, "single_option": True}  # one standard option, no method choice
+    assert v["shipping"]["estimatedDelivery"]["from"] and v["shipping"]["estimatedDelivery"]["to"]
     assert v["previewToken"] and v["expiresAt"] and v["taxInclusive"] is True and v["b2b"] is False and v["hasPreOrder"] is False
 
 

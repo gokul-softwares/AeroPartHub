@@ -1,14 +1,14 @@
 # Zeptron backend (FastAPI)
 
 REST API for the Zeptron storefront and admin console. Built module by module following the FRD
-(`Zeptron_FRD`, modules M01–M16). **Implemented so far: M01 Homepage, M02 Product Catalogue & Search, M03 User Management & Roles, M04 Cart & Checkout, M05 Order Management, M06 Payments** (see the M05 and M06 notes for what is still open).
+(`Zeptron_FRD`, modules M01–M16). **Implemented so far: M01 Homepage, M02 Product Catalogue & Search, M03 User Management & Roles, M04 Cart & Checkout, M05 Order Management, M06 Payments, M07 Shipping & Delivery** (see the module notes for what is still open; the DTDC adapter itself is not written yet).
 
 | | |
 |---|---|
 | Stack | Python 3.12 · FastAPI · SQLAlchemy 2 · PostgreSQL 16 · Alembic · Pydantic v2 · pytest |
 | API base | `/api/v1` — interactive docs at `/api/v1/docs`, schema at `/api/v1/openapi.json` |
 | Contract | [docs/api](docs/api/README.md) (the hand-written `openapi.yaml` is the target contract; the running app's schema is generated from code) |
-| Design | [docs/design](docs/design/README.md) (ER + class design) · FRD coverage: [M01/M02](docs/modules/M01-M02.md) · [M03](docs/modules/M03.md) · [M04](docs/modules/M04.md) · [M05](docs/modules/M05.md) · [M06](docs/modules/M06.md) |
+| Design | [docs/design](docs/design/README.md) (ER + class design) · FRD coverage: [M01/M02](docs/modules/M01-M02.md) · [M03](docs/modules/M03.md) · [M04](docs/modules/M04.md) · [M05](docs/modules/M05.md) · [M06](docs/modules/M06.md) · [M07](docs/modules/M07.md) |
 
 ## Run it
 
@@ -29,7 +29,7 @@ docker compose up -d db                                   # PostgreSQL on :5433 
 .venv\Scripts\python -m alembic upgrade head              # create tables
 .venv\Scripts\python -m app.seed.run --reset              # 48 products, 23 categories, deals, 12.5k reviews
 .venv\Scripts\python -m uvicorn app.main:app --reload     # http://localhost:8000/api/v1/docs
-.venv\Scripts\python -m pytest                            # 265 tests; each test module gets its own throw-away database
+.venv\Scripts\python -m pytest                            # 288 tests; each test module gets its own throw-away database
 ```
 
 Admin endpoints (`/api/v1/admin/**`) need a **staff session**. The development seed creates staff (password `Zeptron@123`, never
@@ -38,7 +38,7 @@ Sign in with `POST /api/v1/auth/staff/login` (add `X-Client: mobile` to receive 
 `EMAIL_PROVIDER=console` (the default) OTPs and links are printed in the server log. Production: create the first Owner with
 `python -m app.cli create-owner --email you@zeptron.co --name "Your Name"`.
 
-Scheduled jobs (cron / any scheduler): `python -m app.cli expire-unpaid` and `send-notifications` every minute, `reconcile-payments` every 2 minutes, `detect-abandoned` every ~15 minutes, `refresh-sales-stats` daily.
+Scheduled jobs (cron / any scheduler): `python -m app.cli expire-unpaid` and `send-notifications` every minute, `reconcile-payments` every 2 minutes, `poll-shipments` every 30 minutes, `detect-abandoned` every ~15 minutes, `refresh-sales-stats` daily.
 With `PAYMENT_PROVIDER=mock` (the development default) no Razorpay account is needed; `python -m app.cli mark-paid <order number>` skips the provider entirely and is disabled in production. Real payments need the `RAZORPAY_*` settings (see the M06 notes).
 Try the whole shopping flow against a running server: `python scripts/smoke_checkout.py`.
 
@@ -66,7 +66,7 @@ app/
     accounts/                profile, addresses, wishlist, GSTIN / Business Buyer tag, /me routes
     staff/                   staff & roles admin, staff activity (audit) search, customer directory
     checkout/                cart, coupons, pricing/GST engine, preview + order placement, /cart /checkout /orders routes
-    shipping/                carrier interface + rate card (DTDC adapter arrives in M07)
+    shipping/                carrier interface, rate card (weight, size, zones), delivery checks, tracking feed (webhook + poller)
     inventory/               stock reservation for checkout
     quotes/                  bulk quote requests (public form, staff queue)
     payments/                gateway factory (Razorpay + dev mock), payment attempts, signed webhook, reconcile, staff payment views
@@ -75,13 +75,13 @@ app/
     notifications/           email queue + EmailChannel factory (console / smtp / memory)
     admin_router.py          all /admin routes of M01/M02
   seed/                      ports the front end's mock data (+ design images in static/images)
-migrations/                  Alembic (0001 = M01+M02, 0002 = M03, 0003 = M04, 0004 = M05, 0005 = M06)
+migrations/                  Alembic (0001 = M01+M02, 0002 = M03, 0003 = M04, 0004 = M05, 0005 = M06, 0006 = M07)
 tests/                       unit · public API · admin API
 ```
 
 Patterns in use (see [class design](docs/design/class-diagram.md)): Singleton (`Database`, `AppConfig`), Unit of Work with
 after-commit hooks, Factory + Adapter (`EmailChannelFactory`, `SocialProviderFactory`), State (staff lifecycle), Strategy-ready
-services, transactional audit and an email outbox. The DTDC adapter arrives with M07.
+services, transactional audit and an email outbox. The DTDC adapter needs DTDC's API documentation and credentials (see the M07 notes).
 
 ## Endpoints delivered (M01 + M02)
 

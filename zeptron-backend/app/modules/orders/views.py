@@ -99,12 +99,14 @@ class OrderViews:
         return self.summaries(rows[:limit]), len(rows)
 
     def admin_list(
-        self, *, statuses: list[str], payment_status: str | None, b2b: bool | None, kind: str | None, customer_id: str | None, carrier: str | None,
+        self, *, statuses: list[str], shipment_statuses: list[str], payment_status: str | None, b2b: bool | None, kind: str | None, customer_id: str | None, carrier: str | None,
         start: date | None, end: date | None, q: str | None, limit: int, offset: int,
     ) -> tuple[list[dict], int, int]:
         where = date_range(Order.placed_at, start, end)
         if statuses:
             where.append(Order.status.in_(statuses))
+        if shipment_statuses:
+            where.append(exists().where(Shipment.order_id == Order.id, Shipment.kind == "forward", Shipment.status.in_(shipment_statuses)))
         if payment_status:
             where.append(Order.payment_status == payment_status)
         if b2b is not None:

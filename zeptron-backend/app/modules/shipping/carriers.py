@@ -1,19 +1,24 @@
-"""Shipping quotes behind a carrier interface (Factory + Strategy).
+"""Shipping behind a carrier interface (Factory + Strategy): rates, serviceability, booking and tracking.
 
-M04 ships the owner-configurable `RateCardCarrier` (weight slabs + pincode blocklist stored in `site_settings`). The DTDC adapter
-(live serviceability, AWB, tracking) arrives with M07 and registers itself in `ShippingCarrierFactory` as `dtdc`.
+`RateCardCarrier` is the owner-configurable default: weight slabs, pincode zones and a blocklist stored in `site_settings`. It cannot
+book parcels or read tracking, so staff enter the courier and tracking number by hand (`supports_booking = False`).
+
+A courier with an API (DTDC) is one more adapter: implement the `ShippingCarrier` methods and register it with
+`ShippingCarrierFactory.register("dtdc", ...)`; nothing else in the order flow changes. The DTDC adapter itself is not written yet:
+it needs the contract, credentials and API documentation from DTDC (open decision in the backend requirements).
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any, Protocol
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Literal, Protocol
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import AppConfig
-from app.core.errors import unprocessable
+from app.core.errors import ApiError, unprocessable
 from app.models import SiteSetting
 from app.modules.accounts.india import PIN_RE
 
@@ -24,6 +29,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "etaDays": {"min": 3, "max": 7},
     "slabs": [{"upToGrams": 500, "paise": 6000}, {"upToGrams": 1000, "paise": 9000}, {"upToGrams": 2000, "paise": 14000}, {"upToGrams": 5000, "paise": 24000}],
     "extraPerKgPaise": 4000,
+    "volumetricDivisor": 5000,  # chargeable weight (kg) = max(actual, L*W*H cm / divisor); couriers differ, owner to confirm
+    "zoneSurcharges": [],  # [{"label": "North-East", "prefixes": ["78", "79"], "extraPaise": 6000}] added to the weight charge
     "unserviceablePincodePrefixes": [],
     "ownerApproved": False,  # placeholder rates until the owner confirms the DTDC contract (open decision)
 }
@@ -49,12 +56,75 @@ class ShippingQuote:
     reason: str | None = None
 
 
+TrackStatus = Literal["shipped", "in_transit", "out_for_delivery", "delivered", "exception", "rto"]
+
+
+@dataclass
+class TrackEvent:
+    """One carrier scan, already translated into our vocabulary by the adapter."""
+
+    awb: str
+    status: TrackStatus
+    occurred_at: datetime
+    location: str = ""
+    note: str = ""
+    event_id: str | None = None  # the carrier's own id when it has one; used to drop duplicates
+
+
+@dataclass
+class Parcel:
+    weight_grams: int
+    length_cm: int | None = None
+    width_cm: int | None = None
+    height_cm: int | None = None
+
+
+@dataclass
+class BookingRequest:
+    order_number: str
+    kind: Literal["forward", "reverse_pickup"]
+    address: dict[str, Any]  # delivery address (forward) or pickup address (reverse)
+    parcels: list[Parcel]
+    declared_value_paise: int
+
+
+@dataclass
+class Booking:
+    awb: str
+    tracking_url: str | None = None
+    label: bytes | None = None
+    label_content_type: str | None = None
+
+
 class ShippingCarrier(Protocol):
     code: str
+    supports_booking: bool
 
     def check_serviceability(self, postal_code: str) -> Serviceability: ...
 
     def quote(self, *, weight_grams: int, postal_code: str, subtotal_paise: int) -> ShippingQuote: ...
+
+    def book(self, request: BookingRequest) -> Booking: ...
+
+    def track(self, awb: str) -> list[TrackEvent]: ...
+
+    def parse_webhook(self, raw_body: bytes) -> list[TrackEvent]: ...
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def chargeable_weight_grams(actual_grams: int, length_cm: int | None, width_cm: int | None, height_cm: int | None, divisor: int) -> int:
+    """Couriers bill the larger of the real and the volumetric weight. Without full dimensions only the real weight is known."""
+    if length_cm and width_cm and height_cm and divisor > 0:
+        return max(actual_grams, math.ceil(length_cm * width_cm * height_cm * 1000 / divisor))
+    return actual_grams
+
+
+def delivery_window(eta_min: int, eta_max: int, today: date | None = None) -> dict[str, date]:
+    """Estimated delivery as calendar dates counted from today in India (not adjusted for holidays or courier cut-off times)."""
+    start = today or datetime.now(IST).date()
+    return {"from": start + timedelta(days=eta_min), "to": start + timedelta(days=eta_max)}
 
 
 class ShippingSettingsService:
@@ -98,6 +168,15 @@ class ShippingSettingsService:
             errs.append({"field": "etaDays", "code": "invalid", "message": "min <= max, both > 0."})
         if not isinstance(out["defaultWeightGrams"], int) or out["defaultWeightGrams"] <= 0:
             errs.append({"field": "defaultWeightGrams", "code": "invalid", "message": "Positive integer."})
+        if not isinstance(out["volumetricDivisor"], int) or out["volumetricDivisor"] <= 0:
+            errs.append({"field": "volumetricDivisor", "code": "invalid", "message": "Positive integer (5000 is the common courier divisor)."})
+        zones = out["zoneSurcharges"]
+        if not isinstance(zones, list) or any(
+            not (isinstance(z, dict) and isinstance(z.get("label"), str) and z["label"].strip() and isinstance(z.get("extraPaise"), int) and z["extraPaise"] >= 0
+                 and isinstance(z.get("prefixes"), list) and z["prefixes"] and all(isinstance(p, str) and p.isdigit() and 1 <= len(p) <= 6 for p in z["prefixes"]))
+            for z in zones
+        ):
+            errs.append({"field": "zoneSurcharges", "code": "invalid", "message": "Each zone needs a label, 1-6 digit prefixes and extraPaise >= 0."})
         pre = out["unserviceablePincodePrefixes"]
         if not isinstance(pre, list) or any(not (isinstance(p, str) and p.isdigit() and 1 <= len(p) <= 6) for p in pre):
             errs.append({"field": "unserviceablePincodePrefixes", "code": "invalid", "message": "List of 1-6 digit prefixes."})
@@ -109,6 +188,7 @@ class ShippingSettingsService:
 
 class RateCardCarrier:
     code = "ratecard"
+    supports_booking = False
 
     def __init__(self, settings: dict[str, Any]) -> None:
         self.cfg = settings
@@ -131,12 +211,28 @@ class RateCardCarrier:
             return ShippingQuote(self.code, True, 0, True, svc.eta_min, svc.eta_max)
         w = max(weight_grams, 1)
         slabs = self.cfg["slabs"]
+        base = None
         for sl in slabs:
             if w <= sl["upToGrams"]:
-                return ShippingQuote(self.code, True, sl["paise"], False, svc.eta_min, svc.eta_max)
-        top = slabs[-1]
-        extra_kg = math.ceil((w - top["upToGrams"]) / 1000)
-        return ShippingQuote(self.code, True, top["paise"] + extra_kg * self.cfg["extraPerKgPaise"], False, svc.eta_min, svc.eta_max)
+                base = sl["paise"]
+                break
+        if base is None:
+            top = slabs[-1]
+            base = top["paise"] + math.ceil((w - top["upToGrams"]) / 1000) * self.cfg["extraPerKgPaise"]
+        zone = next((z for z in self.cfg["zoneSurcharges"] if any(postal_code.strip().startswith(p) for p in z["prefixes"])), None)
+        return ShippingQuote(self.code, True, base + (zone["extraPaise"] if zone else 0), False, svc.eta_min, svc.eta_max)
+
+    def _no_api(self) -> ApiError:
+        return ApiError(422, "carrier_booking_unavailable", "No courier integration is configured, so the tracking number must be entered by hand.")
+
+    def book(self, request: BookingRequest) -> Booking:
+        raise self._no_api()
+
+    def track(self, awb: str) -> list[TrackEvent]:
+        raise self._no_api()
+
+    def parse_webhook(self, raw_body: bytes) -> list[TrackEvent]:
+        raise ApiError(404, "carrier_webhook_unavailable", "No courier integration is configured.")
 
 
 class ShippingCarrierFactory:

@@ -18,11 +18,26 @@ from app.models_commerce import Order, OrderLine
 from app.models_orders import ReplacementRequest, Shipment, ShipmentEvent
 from app.models_payments import Payment
 from app.modules.inventory.service import InventoryReservationService
+from app.modules.shipping.carriers import Booking, BookingRequest, Parcel, ShippingCarrierFactory
 from app.modules.orders.invoices import InvoiceService
 from app.modules.orders.notify import order_email, replacement_email
 from app.modules.orders.workflow import Actor, cancel_order_record, ensure_allowed, lock_order, set_status, utcnow
 
 PROGRESS = {"shipped": 0, "in_transit": 1, "out_for_delivery": 2, "delivered": 3}
+
+
+def moves_forward(current: str, new: str) -> bool:
+    """Shipment status only moves forward. `exception` flags a problem and clears when the parcel moves again; `rto` and
+    `delivered` are final, so late or repeated scans are kept in the history but change nothing."""
+    if current in ("delivered", "rto"):
+        return False
+    if new == "rto":
+        return True
+    if new == "exception":
+        return current != "exception"
+    if current == "exception":
+        return new in PROGRESS and new != "shipped"
+    return PROGRESS[new] > PROGRESS[current]
 CLOCK_SKEW = timedelta(minutes=5)
 
 
@@ -135,21 +150,52 @@ class OrderWorkflowService:
             request.history = [*request.history, {"status": "requested", "at": utcnow().isoformat(), "actor": self.actor.type, "message": f"Replacement order {order.order_number} was cancelled."}]
 
     # ── shipments & tracking ─────────────────────────────────────────────────
-    def _new_shipment(self, order: Order, *, carrier: str, awb: str, tracking_url: str | None, kind: str, replacement_id: str | None = None) -> Shipment:
+    def _parcels(self, order: Order, packages: list[dict] | None) -> list[Parcel]:
+        if packages:
+            return [Parcel(p["weight_grams"], p.get("length_cm"), p.get("width_cm"), p.get("height_cm")) for p in packages]
+        total = sum(l.weight_grams * l.quantity for l in order_lines(self.s, order.id))
+        return [Parcel(total or AppConfig.get().default_weight_grams)]
+
+    def _book(self, order: Order, kind: str, parcels: list[Parcel]) -> tuple[str, Booking]:
+        """Ask the courier for a tracking number. Raises before anything is changed if the courier refuses or is down."""
+        carrier = ShippingCarrierFactory.create(self.s)
+        if not carrier.supports_booking:
+            raise unprocessable("awb_required", "No courier integration is configured: enter the courier and tracking number.", [{"field": "awb", "code": "required", "message": "Required"}])
+        booking = carrier.book(BookingRequest(order.order_number, kind, order.shipping_address, parcels, order.total_paise))  # type: ignore[arg-type]
+        return carrier.code, booking
+
+    def _new_shipment(
+        self, order: Order, *, carrier: str, awb: str, tracking_url: str | None, kind: str, replacement_id: str | None = None, parcels: list[Parcel] | None = None,
+        label: bytes | None = None, label_content_type: str | None = None,
+    ) -> Shipment:
         carrier, awb = carrier.strip().lower(), awb.strip()
         if self.s.execute(select(Shipment.id).where(Shipment.carrier == carrier, Shipment.awb == awb)).first():
             raise conflict("awb_in_use", "This tracking number is already attached to a shipment.")
-        shipment = Shipment(id=new_id("shipment"), order_id=order.id, kind=kind, replacement_id=replacement_id, carrier=carrier, awb=awb, tracking_url=tracking_url, status="shipped", created_by=self.actor.id)
+        template = AppConfig.get().carrier_tracking_url_template
+        if not tracking_url and template:
+            tracking_url = template.replace("{awb}", awb)
+        shipment = Shipment(
+            id=new_id("shipment"), order_id=order.id, kind=kind, replacement_id=replacement_id, carrier=carrier, awb=awb, tracking_url=tracking_url, status="shipped", created_by=self.actor.id,
+            packages=[{"weightGrams": p.weight_grams, "lengthCm": p.length_cm, "widthCm": p.width_cm, "heightCm": p.height_cm} for p in parcels or []], label=label, label_content_type=label_content_type,
+        )
         self.s.add(shipment)
         self.s.flush()
         self.s.add(ShipmentEvent(id=new_id("shipment_event"), shipment_id=shipment.id, status="shipped", source="manual", occurred_at=utcnow(), location="", note=""))
         return shipment
 
-    def ship(self, order_number: str, *, carrier: str, awb: str, tracking_url: str | None = None, note: str = "") -> tuple[Order, Shipment]:
-        """packed -> shipped: record the courier details, deduct stock and tell the customer."""
+    def ship(self, order_number: str, *, carrier: str | None = None, awb: str | None = None, tracking_url: str | None = None, note: str = "", packages: list[dict] | None = None) -> tuple[Order, Shipment]:
+        """packed -> shipped. With a tracking number the staff member booked the courier themselves; without one the configured courier
+        integration books the parcel. Stock is deducted and the customer is told."""
         order = self._locked(order_number)
         ensure_allowed(order, "shipped")
-        shipment = self._new_shipment(order, carrier=carrier, awb=awb, tracking_url=tracking_url, kind="forward")
+        parcels = self._parcels(order, packages)
+        label = label_type = None
+        if awb:
+            carrier = carrier or "dtdc"
+        else:
+            carrier, booking = self._book(order, "forward", parcels)
+            awb, tracking_url, label, label_type = booking.awb, booking.tracking_url or tracking_url, booking.label, booking.label_content_type
+        shipment = self._new_shipment(order, carrier=carrier, awb=awb, tracking_url=tracking_url, kind="forward", parcels=parcels, label=label, label_content_type=label_type)
         self.inventory.dispatch(order.id, ledger_type="replacement_dispatch" if order.kind == "replacement" else "dispatch", actor_id=self.actor.id, note=order.order_number, request_id=self.request_id)
         set_status(self.s, order, "shipped", self.actor, note)
         order_email(self.uow, "order_shipped", order, shipment)
@@ -161,8 +207,14 @@ class OrderWorkflowService:
         self.s.flush()
         return order, shipment
 
-    def add_reverse_pickup(self, order: Order, replacement_id: str, *, carrier: str, awb: str, tracking_url: str | None) -> Shipment:
-        return self._new_shipment(order, carrier=carrier, awb=awb, tracking_url=tracking_url, kind="reverse_pickup", replacement_id=replacement_id)
+    def add_reverse_pickup(self, order: Order, replacement_id: str, *, carrier: str | None, awb: str | None, tracking_url: str | None, parcels: list[Parcel]) -> Shipment:
+        label = label_type = None
+        if awb:
+            carrier = carrier or "dtdc"
+        else:
+            carrier, booking = self._book(order, "reverse_pickup", parcels)
+            awb, tracking_url, label, label_type = booking.awb, booking.tracking_url or tracking_url, booking.label, booking.label_content_type
+        return self._new_shipment(order, carrier=carrier, awb=awb, tracking_url=tracking_url, kind="reverse_pickup", replacement_id=replacement_id, parcels=parcels, label=label, label_content_type=label_type)
 
     def _forward_shipment(self, order_id: str) -> Shipment:
         shipment = self.s.execute(select(Shipment).where(Shipment.order_id == order_id, Shipment.kind == "forward")).scalar_one_or_none()
@@ -190,11 +242,7 @@ class OrderWorkflowService:
             return False
         self.s.add(ShipmentEvent(id=new_id("shipment_event"), shipment_id=shipment.id, status=status, location=location, note=note, source=source, source_event_id=source_event_id, occurred_at=occurred))
 
-        if shipment.status in ("delivered", "rto"):
-            moved = False
-        else:
-            moved = status == "rto" or PROGRESS[status] > PROGRESS[shipment.status]
-        if moved:
+        if moves_forward(shipment.status, status):
             shipment.status = status
             if shipment.kind == "forward":
                 if status == "out_for_delivery":

@@ -23,6 +23,7 @@ from app.modules.checkout import router as checkout_router
 from app.modules.orders import admin_router as orders_admin_router
 from app.modules.orders import router as orders_router
 from app.modules.payments import router as payments_router
+from app.modules.shipping import router as shipping_router
 from app.modules.quotes import router as quotes_router
 from app.modules.notifications.channels import EmailChannelFactory
 from app.modules.payments.gateway import PaymentGatewayFactory
@@ -109,6 +110,7 @@ def create_app() -> FastAPI:
     app.include_router(orders_router.router, prefix=API_PREFIX)
     app.include_router(orders_admin_router.router, prefix=API_PREFIX)
     app.include_router(payments_router.router, prefix=API_PREFIX)
+    app.include_router(shipping_router.router, prefix=API_PREFIX)
     app.include_router(quotes_router.router, prefix=API_PREFIX)
     app.include_router(commerce_admin_router.router, prefix=API_PREFIX)
     if STATIC_DIR.exists():

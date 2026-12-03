@@ -193,7 +193,7 @@ class AdminCatalogueService:
         inv = self.s.get(InventoryLevel, product_id)
         data = detail.model_dump()
         data.update(
-            publication=product.publication, cost_paise=product.cost_paise, weight_grams=product.weight_grams, best_seller=product.best_seller, pre_order=product.pre_order,
+            publication=product.publication, cost_paise=product.cost_paise, weight_grams=product.weight_grams, length_cm=product.length_cm, width_cm=product.width_cm, height_cm=product.height_cm, best_seller=product.best_seller, pre_order=product.pre_order,
             pre_order_expected_on=product.pre_order_expected_on, needs_review=product.needs_review, version=product.version, updated_at=product.updated_at,
             inventory={"onHand": inv.on_hand if inv else 0, "reserved": inv.reserved if inv else 0, "available": (inv.on_hand - inv.reserved) if inv else 0, "threshold": inv.threshold if inv else 0},
             readiness=self._readiness(product),
@@ -246,7 +246,7 @@ class AdminCatalogueService:
             selling_paise=dto.selling_paise, mrp_paise=mrp, cost_paise=dto.cost_paise,
             gst_rate_percent=Decimal(str(dto.gst_rate_percent)) if dto.gst_rate_percent is not None else None, hsn=dto.hsn,
             publication="draft", best_seller=dto.best_seller, pre_order=dto.pre_order, pre_order_expected_on=dto.pre_order_expected_on,
-            replacement_window_days=dto.replacement_window_days, weight_grams=dto.weight_grams, compliance_notes=dto.compliance_notes, version=1,
+            replacement_window_days=dto.replacement_window_days, weight_grams=dto.weight_grams, length_cm=dto.length_cm, width_cm=dto.width_cm, height_cm=dto.height_cm, compliance_notes=dto.compliance_notes, version=1,
         )
         self.s.add(product)
         self.s.flush()
@@ -287,7 +287,7 @@ class AdminCatalogueService:
                 self.s.merge(ProductSlugHistory(slug=old, product_id=product.id))
                 self.s.execute(delete(ProductSlugHistory).where(ProductSlugHistory.slug == new_slug))
                 product.slug = new_slug
-        for f in ("model_number", "mpn", "description", "use_case", "hsn", "compliance_notes", "pre_order_expected_on", "replacement_window_days", "best_seller", "pre_order", "cost_paise", "weight_grams"):
+        for f in ("model_number", "mpn", "description", "use_case", "hsn", "compliance_notes", "pre_order_expected_on", "replacement_window_days", "best_seller", "pre_order", "cost_paise", "weight_grams", "length_cm", "width_cm", "height_cm"):
             if f in data:
                 setattr(product, f, data[f])
         if "gst_rate_percent" in data:

@@ -33,7 +33,7 @@ from app.modules.checkout.pricing import PriceLineIn, PricedCart, price_cart
 from app.modules.inventory.service import InventoryReservationService
 from app.modules.orders.notify import order_email
 from app.modules.orders.workflow import Actor, add_event, cancel_order_record
-from app.modules.shipping.carriers import ShippingCarrierFactory
+from app.modules.shipping.carriers import ShippingCarrierFactory, ShippingSettingsService, chargeable_weight_grams, delivery_window
 
 PREVIEW_TTL = timedelta(minutes=15)
 
@@ -92,7 +92,7 @@ class CheckoutService:
         return a
 
     def _extras(self, product_ids: list[str]) -> dict[str, Any]:
-        rows = self.s.execute(select(Product.id, Product.hsn, Product.replacement_window_days, Product.weight_grams, Product.gst_rate_percent).where(Product.id.in_(product_ids))).all()
+        rows = self.s.execute(select(Product.id, Product.hsn, Product.replacement_window_days, Product.weight_grams, Product.length_cm, Product.width_cm, Product.height_cm, Product.gst_rate_percent).where(Product.id.in_(product_ids))).all()
         return {r.id: r for r in rows}
 
     def _build(self, comp: Computation, shipping_address: Address, gstin: str | None) -> tuple[PricedCart, dict[str, Any], dict[str, Any]]:
@@ -101,7 +101,11 @@ class CheckoutService:
         missing_gst = [l.row["sku"] for l in lines if extras[l.item.product_id].gst_rate_percent is None]
         if missing_gst:
             raise conflict("items_unavailable", "Some items cannot be ordered right now.", [{"field": s, "code": "no_gst_rate", "message": "Item is not ready for sale"} for s in missing_gst])
-        weight = sum((extras[l.item.product_id].weight_grams or self.cfg.default_weight_grams) * l.quantity for l in lines)
+        divisor = ShippingSettingsService(self.s).get()["volumetricDivisor"]
+        weight = sum(  # the courier bills the larger of real and volumetric weight
+            chargeable_weight_grams(extras[l.item.product_id].weight_grams or self.cfg.default_weight_grams, extras[l.item.product_id].length_cm, extras[l.item.product_id].width_cm, extras[l.item.product_id].height_cm, divisor) * l.quantity
+            for l in lines
+        )
         carrier = ShippingCarrierFactory.create(self.s)
         net_before_shipping = comp.subtotal_paise - comp.discount_paise
         quote = carrier.quote(weight_grams=weight, postal_code=shipping_address.postal_code, subtotal_paise=net_before_shipping)
@@ -167,7 +171,7 @@ class CheckoutService:
             "taxPaise": priced.tax_paise, "totalPaise": priced.total_paise, "taxInclusive": priced.inclusive, "gstBreakup": priced.breakup,
             "coupon": {"code": comp.coupon.coupon.code, "discountPaise": comp.discount_paise} if comp.coupon else None,
             "offer": {"id": comp.offer.id, "discountPaise": comp.discount_paise} if comp.offer else None,
-            "shipping": {"carrier": quote.carrier, "serviceable": True, "free": quote.free, "etaDays": {"min": quote.eta_min, "max": quote.eta_max}, "weightGrams": info["weight"], "single_option": True},
+            "shipping": {"carrier": quote.carrier, "serviceable": True, "free": quote.free, "etaDays": {"min": quote.eta_min, "max": quote.eta_max}, "estimatedDelivery": delivery_window(quote.eta_min, quote.eta_max), "weightGrams": info["weight"], "single_option": True},
             "b2b": bool(gstin), "hasPreOrder": any(l.pre_order for l in comp.active_lines), "warnings": comp.warnings,
             "previewToken": token, "expiresAt": expires,
         }

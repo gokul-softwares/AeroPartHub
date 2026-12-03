@@ -22,6 +22,7 @@ from app.modules.inventory.service import InventoryReservationService
 from app.modules.orders.notify import replacement_email
 from app.modules.orders.service import OrderWorkflowService, find_order
 from app.modules.orders.workflow import Actor, add_event, lock_order, utcnow
+from app.modules.shipping.carriers import Parcel
 
 REASONS = ("damaged_on_arrival", "product_fault", "wrong_item", "other_eligible")
 EVIDENCE_REQUIRED = {"damaged_on_arrival", "product_fault"}
@@ -229,14 +230,16 @@ class ReplacementService:
         inventory.commit_order(order_id)
         return order
 
-    def schedule_reverse_pickup(self, reference: str, *, carrier: str, awb: str, tracking_url: str | None) -> Shipment:
-        """Records a pickup booked with the courier (booking through the DTDC API arrives with M07)."""
+    def schedule_reverse_pickup(self, reference: str, *, carrier: str | None, awb: str | None, tracking_url: str | None) -> Shipment:
+        """Books the pickup through the courier integration when one is configured; otherwise records a pickup booked by hand."""
         request = self._lock_for_review(reference)
         if request.status not in ("approved", "stock_waiting", "fulfilled"):
             raise conflict("invalid_transition", "A pickup can be arranged only for an approved request.")
         if self.s.execute(select(Shipment.id).where(Shipment.replacement_id == request.id, Shipment.kind == "reverse_pickup", Shipment.status != "rto")).first():
             raise conflict("pickup_exists", "A pickup is already recorded for this request.")
         order = self.s.get(Order, request.order_id)
-        shipment = OrderWorkflowService(self.uow, self.actor, self.request_id).add_reverse_pickup(order, request.id, carrier=carrier, awb=awb, tracking_url=tracking_url)
+        line = self.s.get(OrderLine, request.order_line_id)
+        parcels = [Parcel((line.weight_grams or AppConfig.get().default_weight_grams) * request.quantity)]
+        shipment = OrderWorkflowService(self.uow, self.actor, self.request_id).add_reverse_pickup(order, request.id, carrier=carrier, awb=awb, tracking_url=tracking_url, parcels=parcels)
         replacement_email(self.uow, request, f"A pickup has been booked with {shipment.carrier.upper()} (tracking number {shipment.awb}).")
         return shipment

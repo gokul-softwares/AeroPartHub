@@ -109,6 +109,9 @@ class Product(Base):
     pre_order_expected_on: Mapped[date | None] = mapped_column(Date)
     replacement_window_days: Mapped[int] = mapped_column(Integer, nullable=False, default=7)
     weight_grams: Mapped[int | None] = mapped_column(Integer)  # packed weight; drives shipping quote (null -> default weight)
+    length_cm: Mapped[int | None] = mapped_column(Integer)  # packed size; with the weight it gives the courier's chargeable weight
+    width_cm: Mapped[int | None] = mapped_column(Integer)
+    height_cm: Mapped[int | None] = mapped_column(Integer)
     compliance_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     popular_rank_override: Mapped[int | None] = mapped_column(Integer)  # manual "Popular products" ordering (FR-003)
     rating_avg: Mapped[Decimal] = mapped_column(Numeric(3, 2), nullable=False, default=0)

@@ -58,6 +58,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("expire-unpaid", help="cancel unpaid orders past their payment window and release their stock (run every minute)")
     sub.add_parser("send-notifications", help="send queued or failed-once emails (run every minute)")
     sub.add_parser("refresh-sales-stats", help="recount 30-day units sold for Popular Products (run daily)")
+    sub.add_parser("poll-shipments", help="pull tracking scans from the courier for open shipments (run every 30 minutes)")
     sub.add_parser("reconcile-payments", help="ask the payment provider about attempts whose webhook never arrived (run every 2 minutes)")
     mp = sub.add_parser("mark-paid", help="DEVELOPMENT ONLY: mark an order paid without going through the payment provider")
     mp.add_argument("order_number")
@@ -81,6 +82,10 @@ def main(argv: list[str] | None = None) -> None:
 
         with UnitOfWork() as uow:
             print(f"updated {refresh_sales_stats(uow.session)} product(s)")
+    elif args.cmd == "poll-shipments":
+        from app.modules.shipping.tracking import poll_open_shipments
+
+        print(f"recorded {poll_open_shipments()} new scan(s)")
     elif args.cmd == "reconcile-payments":
         from app.modules.payments.service import run_reconcile_open
 

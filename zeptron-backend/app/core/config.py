@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     coupon_applies_to_deal_items: bool = False  # business decision: do coupons stack on top of deal prices?
     shipping_provider: str = "ratecard"  # ratecard | dtdc (M07)
     default_weight_grams: int = 500
+    carrier_tracking_url_template: str = ""  # e.g. https://carrier.example/track?awb={awb}; used when the carrier gives no link
+    carrier_webhook_key: str = ""  # shared secret the carrier sends in X-Zeptron-Webhook-Key
+    shipment_poll_limit: int = 50
     abandonment_hours_over_10k: int = 24
     abandonment_hours_5k_to_10k: int = 72
     abandonment_hours_under_5k: int = 120

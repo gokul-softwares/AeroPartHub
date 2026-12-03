@@ -73,15 +73,20 @@ class Shipment(Base):
     awb: Mapped[str] = mapped_column(Text, nullable=False)
     tracking_url: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, nullable=False, default="shipped")
+    packages: Mapped[list] = mapped_column(JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb"))
+    label: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)  # carrier label PDF, when the carrier supplies one
+    label_content_type: Mapped[str | None] = mapped_column(Text)
+    last_polled_at: Mapped[datetime | None] = mapped_column(TZ)
     created_by: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
 
     __table_args__ = (
         CheckConstraint("kind IN ('forward','reverse_pickup')", name="kind_valid"),
-        CheckConstraint("status IN ('shipped','in_transit','out_for_delivery','delivered','rto')", name="status_valid"),
+        CheckConstraint("status IN ('shipped','in_transit','out_for_delivery','delivered','exception','rto')", name="status_valid"),
         UniqueConstraint("carrier", "awb", name="uq_shipments_carrier_awb"),
         Index("uq_shipments_one_forward_per_order", "order_id", unique=True, postgresql_where=text("kind = 'forward'")),
         Index("ix_shipments_order", "order_id"),
+        Index("ix_shipments_open_poll", "last_polled_at", postgresql_where=text("status NOT IN ('delivered','rto')")),
     )
 
 
