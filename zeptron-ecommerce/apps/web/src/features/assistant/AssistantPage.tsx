@@ -31,7 +31,7 @@ export function AssistantPage() {
       <div className="za-chat-layout">
         <section className="za-card za-chat-window">
           <div className="za-card-head">
-            <div className="za-chat-title"><span className="za-chat-avatar"><Sparkles size={16} /></span><span><h2>Zep · Zeptron product guide</h2><small>Knows the live product catalogue</small></span></div>
+            <div className="za-chat-title"><span className="za-chat-avatar"><Sparkles size={16} /></span><span><h2>Zep · AeroPartHub product guide</h2><small>Knows the live product catalogue</small></span></div>
             <Status>Available</Status>
           </div>
           <div className="za-chat-messages" ref={listRef} role="log" aria-live="polite">

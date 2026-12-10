@@ -38,7 +38,7 @@ export function mockChatResponse(text: string, products: Product[]): ChatMessage
   return {
     role: "assistant",
     text: exact
-      ? "Here are the closest matches in the Zeptron catalogue. Open a product card to view its specs, price, and availability."
+      ? "Here are the closest matches in the AeroPartHub catalogue. Open a product card to view its specs, price, and availability."
       : "I couldn’t find an exact match, but these popular products may help. Open a card to explore the details.",
     productIds: recommendations.map((p) => p.id),
   };

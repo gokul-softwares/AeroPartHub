@@ -51,7 +51,7 @@ function ProductForm({ product }: { product: Product | null }) {
     }
     const price = Math.round((basePrice * (1 + gstRate / 100) + Number.EPSILON) * 100) / 100;
     save.mutate(
-      { rating: 0, reviews: 0, threshold: 5, brand: "Zeptron Select", ...(product ?? {}), id: product?.id ?? 0, name: name.trim(), sku: sku.trim().toUpperCase(), category, basePrice, gstRate, price, description: description.trim(), stock: Number(stock) || 0, specs: parsed, type: TYPE_BY_CATEGORY[category] ?? product?.type ?? "module" },
+      { rating: 0, reviews: 0, threshold: 5, brand: "AeroPartHub Select", ...(product ?? {}), id: product?.id ?? 0, name: name.trim(), sku: sku.trim().toUpperCase(), category, basePrice, gstRate, price, description: description.trim(), stock: Number(stock) || 0, specs: parsed, type: TYPE_BY_CATEGORY[category] ?? product?.type ?? "module" },
       { onSuccess: () => { showToast(product ? "Product updated in the catalogue." : "Product added to the catalogue."); router.replace("/admin/products" as never); } },
     );
   };

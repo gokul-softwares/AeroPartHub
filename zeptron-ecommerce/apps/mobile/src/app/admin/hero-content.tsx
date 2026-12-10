@@ -32,12 +32,12 @@ export default function HeroContentPage() {
       <AdminCard title="Preview">
         <View style={styles.preview}>
           <Image source={heroImage} style={styles.previewImage} resizeMode="cover" />
-          <LinearGradient colors={["#0c0721", "#0c0721ed", "#2c135875", "#2c135800"]} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["#0b1f5c", "#0c0721ed", "#2c135875", "#2c135800"]} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
           <View style={{ padding: 18, gap: 4 }}>
-            <Text style={{ color: "#dbc9fa", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" }}>{card.eyebrow}</Text>
+            <Text style={{ color: "#cdd9f6", fontSize: 9, letterSpacing: 1.5, textTransform: "uppercase" }}>{card.eyebrow}</Text>
             <Text style={{ color: "#fff", fontSize: 26, fontWeight: "700", lineHeight: 28 }}>{card.headline}</Text>
             <Text style={{ color: colors.heroAccent, fontSize: 26, fontWeight: "700", lineHeight: 28 }}>{card.accent}</Text>
-            <Text style={{ color: "#e5ddf2", fontSize: 11, maxWidth: 230 }}>{card.description}</Text>
+            <Text style={{ color: "#dfe4f0", fontSize: 11, maxWidth: 230 }}>{card.description}</Text>
             <View style={styles.cta}><Text style={{ color: "#fff", fontWeight: "700", fontSize: 12 }}>{card.cta}</Text></View>
           </View>
         </View>

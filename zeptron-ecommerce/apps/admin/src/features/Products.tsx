@@ -39,7 +39,7 @@ function ProductForm({ product, onClose, onSave }: { product: Product | null; on
     }
     const price = Math.round((basePrice * (1 + gstRate / 100) + Number.EPSILON) * 100) / 100;
     onSave({
-      rating: 0, reviews: 0, threshold: 5, brand: "Zeptron Select",
+      rating: 0, reviews: 0, threshold: 5, brand: "AeroPartHub Select",
       ...(product ?? {}),
       id: product?.id ?? 0, name: name.trim(), sku: sku.trim().toUpperCase(), category, basePrice, gstRate, price,
       description: description.trim(), stock, specs: parsedSpecs,

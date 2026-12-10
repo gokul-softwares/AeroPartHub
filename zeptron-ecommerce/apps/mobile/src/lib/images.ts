@@ -19,10 +19,10 @@ const files: Record<string, ImageSourcePropType> = {
   "zeptron-categories-module.png": require("../../assets/zeptron/zeptron-categories-module.png"),
   "zeptron-categories-motor.png": require("../../assets/zeptron/zeptron-categories-motor.png"),
   "zeptron-categories-toy.png": require("../../assets/zeptron/zeptron-categories-toy.png"),
-  "zeptron-logo.webp": require("../../assets/zeptron/zeptron-logo.webp"),
+  "aeroparthub-logo.png": require("../../assets/brand/aeroparthub-logo.png"),
 };
 
 export const productImage = (product: Product) => files[productPhotoFile(product)];
 export const categoryImage = (type: ProductType) => files[categoryImageFile(type)];
 export const heroImage = files["zeptron-hero.jpg"];
-export const logoImage = files["zeptron-logo.webp"];
+export const logoImage = files["aeroparthub-logo.png"];

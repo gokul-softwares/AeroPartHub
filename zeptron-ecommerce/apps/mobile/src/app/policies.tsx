@@ -24,7 +24,7 @@ export default function Policies() {
         ))}
       </View>
       <Card style={{ gap: 10 }}>
-        <Text style={styles.eyebrow}>Zeptron guide</Text>
+        <Text style={styles.eyebrow}>AeroPartHub guide</Text>
         <Text style={styles.h1}>{policy.title}</Text>
         <Text style={{ fontSize: 14, color: colors.muted, lineHeight: 21 }}>{policy.summary}</Text>
         {policy.details.map((d, i) => (
@@ -33,7 +33,7 @@ export default function Policies() {
             <Text style={{ flex: 1, fontSize: 13, color: colors.ink, lineHeight: 19 }}>{d}</Text>
           </View>
         ))}
-        <Text style={{ fontSize: 11, color: colors.muted }}>Last updated · 30 October 2026 · Reviewed by Zeptron support</Text>
+        <Text style={{ fontSize: 11, color: colors.muted }}>Last updated · 30 October 2026 · Reviewed by AeroPartHub support</Text>
       </Card>
       <Card style={{ gap: 10 }}>
         <Text style={{ fontSize: 17, fontWeight: "700", color: colors.ink }}>Need help understanding a policy?</Text>

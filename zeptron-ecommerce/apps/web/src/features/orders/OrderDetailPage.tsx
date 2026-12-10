@@ -73,7 +73,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
 
   const steps = [
     { title: "Order confirmed", detail: order.date, done: true },
-    { title: "Packed at Zeptron", detail: progress >= 1 ? "Prepared by the workshop team" : "Preparation begins shortly", done: progress >= 1 },
+    { title: "Packed at AeroPartHub", detail: progress >= 1 ? "Prepared by the workshop team" : "Preparation begins shortly", done: progress >= 1 },
     { title: "Picked up by carrier", detail: order.track === "Label pending" ? "Tracking number pending" : order.track, done: progress >= 2 },
     { title: delivered ? "Delivered" : "In transit", detail: delivered ? "Delivered successfully" : "Estimated delivery · 3–6 business days", done: progress >= 3 },
   ];
@@ -100,7 +100,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                     <span className="za-order-detail-thumb">{line.product ? <ProductVisual product={line.product} /> : <Package size={28} />}</span>
                     <span className="za-order-detail-product-copy">
                       <strong>{line.name}</strong>
-                      <small>{line.product ? `${line.product.sku} · ${line.product.category}` : "Zeptron product"}</small>
+                      <small>{line.product ? `${line.product.sku} · ${line.product.category}` : "AeroPartHub product"}</small>
                       <span>Quantity · {line.quantity}</span>
                       {delivered && (submitted
                         ? <span className="za-order-review-submitted" role="status"><Star size={12} fill="currentColor" /> Review submitted · {submitted.rating}/5</span>
@@ -135,9 +135,9 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 <div className="za-order-track-id"><RotateCcw size={16} /><span><strong>{replacement.replacementOrderId}</strong><small>Replacement shipment reference · request {replacement.id}</small></span></div>
                 <Timeline steps={[
                   { title: "Request raised", detail: `${replacement.id} · ${replacement.submittedAt}`, done: true },
-                  { title: "Approval", detail: replacementApproved ? "Approved by the Zeptron team" : replacement.status === "Information needed" ? "More information requested" : "Waiting for team review", done: replacementApproved },
+                  { title: "Approval", detail: replacementApproved ? "Approved by the AeroPartHub team" : replacement.status === "Information needed" ? "More information requested" : "Waiting for team review", done: replacementApproved },
                   { title: "Order confirmed", detail: replacementApproved ? "Replacement is queued for packing" : "Starts after approval", done: false },
-                  { title: "Packed at Zeptron", detail: "Updates after approval", done: false },
+                  { title: "Packed at AeroPartHub", detail: "Updates after approval", done: false },
                   { title: "Picked up by carrier", detail: "Tracking shared at dispatch", done: false },
                   { title: "In transit", detail: "On the way to your address", done: false },
                   { title: "Delivered", detail: "Delivery confirmation", done: false },

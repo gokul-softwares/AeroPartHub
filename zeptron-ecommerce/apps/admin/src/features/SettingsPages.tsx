@@ -24,7 +24,7 @@ function StaffForm({ member, onClose, onSave }: { member: StaffMember | null; on
     <Modal title={member ? "Edit staff roles" : "Invite a teammate"} onClose={onClose}>
       <form className="za-form-grid" onSubmit={submit}>
         <div className="za-field"><label>Full name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Teammate name" /></div>
-        <div className="za-field"><label>Zeptron company email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@zeptron.co" disabled={!!member} /></div>
+        <div className="za-field"><label>AeroPartHub company email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@zeptron.co" disabled={!!member} /></div>
         <div className="za-field full"><label>Assign one or more roles</label>
           <div className="za-role-checks">{ADMIN_ROLES.map((r) => <label key={r}><input type="checkbox" checked={roles.includes(r)} onChange={() => toggle(r)} />{r}</label>)}</div>
         </div>

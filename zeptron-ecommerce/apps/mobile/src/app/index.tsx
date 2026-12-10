@@ -29,7 +29,7 @@ export default function Home() {
       {card && (
         <View style={styles.hero}>
           <Image source={heroImage} style={styles.heroImage} resizeMode="cover" />
-          <LinearGradient colors={["#0c0721", "#0c0721ed", "#2c135875", "#2c135800"]} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["#0b1f5c", "#0c0721ed", "#2c135875", "#2c135800"]} locations={[0, 0.34, 0.62, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
           <LinearGradient colors={["#0c072100", "#0c072199"]} style={[StyleSheet.absoluteFill, { top: "55%" }]} />
           <View style={{ padding: 28, gap: 6 }}>
             <Text style={styles.heroEyebrow}>{card.eyebrow}</Text>
@@ -37,7 +37,7 @@ export default function Home() {
             <Text style={[styles.heroTitle, { color: colors.heroAccent }]}>{card.accent}</Text>
             <Text style={styles.heroCopy}>{card.description}</Text>
             <Button label={card.cta} icon="arrow-right" onPress={() => browse({ source: "browse" })} style={{ alignSelf: "flex-start", marginTop: 8, paddingHorizontal: 20 }} />
-            <View style={styles.heroNote}><Feather name="star" size={15} color="#fff" /><Text style={{ color: "#f7f2ff", fontSize: 11 }}>Built for your next idea</Text></View>
+            <View style={styles.heroNote}><Feather name="star" size={15} color="#fff" /><Text style={{ color: "#f3f6fe", fontSize: 11 }}>Built for your next idea</Text></View>
           </View>
         </View>
       )}
@@ -136,27 +136,27 @@ export default function Home() {
 const styles = StyleSheet.create({
   hero: { borderRadius: 22, overflow: "hidden", backgroundColor: colors.midnight, minHeight: 360, justifyContent: "center" },
   heroImage: { position: "absolute", top: 0, bottom: 0, right: -44, width: 576 },
-  heroEyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 2, color: "#dbc9fa", textTransform: "uppercase", marginBottom: 6 },
+  heroEyebrow: { fontSize: 11, fontWeight: "700", letterSpacing: 2, color: "#cdd9f6", textTransform: "uppercase", marginBottom: 6 },
   heroTitle: { fontSize: 44, fontWeight: "700", color: "#fff", lineHeight: 46, letterSpacing: -2 },
-  heroCopy: { fontSize: 13, color: "#e5ddf2", lineHeight: 20, maxWidth: 280, marginTop: 6 },
+  heroCopy: { fontSize: 13, color: "#dfe4f0", lineHeight: 20, maxWidth: 280, marginTop: 6 },
   heroNote: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-end", marginTop: 10, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: "#ffffff35", backgroundColor: "#0c07218c" },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   tile: { width: "23%", flexGrow: 1, minHeight: 92, alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 4, backgroundColor: "#fff", borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border },
-  tileActive: { backgroundColor: colors.violetBg, borderColor: "#d7c8e9" },
+  tileActive: { backgroundColor: colors.violetBg, borderColor: "#cad3e7" },
   tileText: { fontSize: 11, fontWeight: "700", color: colors.ink, textAlign: "center" },
   quote: { flexDirection: "row", gap: 14, alignItems: "center", backgroundColor: "#fff", borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, padding: 18, paddingBottom: 28 },
   quoteIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.plum, alignItems: "center", justifyContent: "center" },
   deal: { backgroundColor: "#fff", borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, padding: 18, gap: 10 },
   dealKicker: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", backgroundColor: colors.violetBg, borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 4 },
   timer: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  dealArt: { height: 190, borderRadius: radii.lg, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  dealArt: { height: 190, borderRadius: radii.lg, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
   discount: { position: "absolute", top: 10, right: 10, backgroundColor: colors.violet, borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 4 },
   discountText: { color: "#fff", fontSize: 10, fontWeight: "700" },
   weekGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   weekCard: { width: "47.5%", gap: 6 },
-  weekImage: { height: 130, borderRadius: radii.lg, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  weekImage: { height: 130, borderRadius: radii.lg, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
   discover: { width: 140, gap: 6 },
-  discoverImage: { height: 120, borderRadius: radii.lg, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  discoverImage: { height: 120, borderRadius: radii.lg, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
   benefits: { flexDirection: "row", flexWrap: "wrap", gap: 12, backgroundColor: "#fff", borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, padding: 16 },
   benefit: { width: "46%", flexGrow: 1, gap: 4 },
   benefitIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.violetBg, alignItems: "center", justifyContent: "center", marginBottom: 4 },

@@ -6,9 +6,9 @@ import "@/styles/storefront.css";
 import "@/styles/storefront-extras.css";
 
 export const metadata: Metadata = {
-  title: { default: "Zeptron Admin", template: "%s · Zeptron Admin" },
-  description: "Zeptron store operations console",
-  icons: { icon: "/favicon.svg" },
+  title: { default: "AeroPartHub Admin", template: "%s · AeroPartHub Admin" },
+  description: "AeroPartHub store operations console",
+  icons: { icon: "/favicon.png", apple: "/apple-touch-icon.png" },
   robots: { index: false, follow: false },
 };
 

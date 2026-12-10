@@ -36,7 +36,7 @@ export default function Quotes() {
           <View style={{ alignItems: "center", gap: 10, paddingVertical: 12 }}>
             <View style={styles.tick}><Feather name="check" size={22} color="#fff" /></View>
             <Text style={{ fontSize: 20, fontWeight: "700", color: colors.ink, textAlign: "center" }}>Request received · {reference}</Text>
-            <Text style={{ fontSize: 13, color: colors.muted, textAlign: "center" }}>We’ve sent an acknowledgement to your email. A Zeptron builder will follow up with compatibility notes and a clear quote.</Text>
+            <Text style={{ fontSize: 13, color: colors.muted, textAlign: "center" }}>We’ve sent an acknowledgement to your email. A AeroPartHub builder will follow up with compatibility notes and a clear quote.</Text>
             <Button label="Back to the workshop" onPress={() => router.replace("/")} />
           </View>
         ) : (

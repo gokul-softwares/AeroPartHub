@@ -30,7 +30,7 @@ export default function AdminStaff() {
       {form && (
         <AdminCard title={form.id ? "Edit staff roles" : "Invite a teammate"}>
           <Field label="Full name"><AdminInput value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} placeholder="Teammate name" /></Field>
-          <Field label="Zeptron company email"><AdminInput value={form.email} onChangeText={(v) => setForm({ ...form, email: v })} editable={!form.id} autoCapitalize="none" keyboardType="email-address" placeholder="name@zeptron.co" /></Field>
+          <Field label="AeroPartHub company email"><AdminInput value={form.email} onChangeText={(v) => setForm({ ...form, email: v })} editable={!form.id} autoCapitalize="none" keyboardType="email-address" placeholder="name@zeptron.co" /></Field>
           <Field label="Assign one or more roles"><Chips multi options={ADMIN_ROLES.map((r) => ({ value: r, label: r }))} value={form.roles} onChange={toggleRole} /></Field>
           <View style={{ flexDirection: "row", gap: 10 }}><Button label={form.id ? "Save role changes" : "Send invitation"} icon="check" onPress={submit} style={{ flex: 1 }} /><Button label="Cancel" variant="ghost" onPress={() => setForm(null)} /></View>
         </AdminCard>

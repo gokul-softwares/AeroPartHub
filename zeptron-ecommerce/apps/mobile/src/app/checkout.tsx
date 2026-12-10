@@ -98,7 +98,7 @@ export default function Checkout() {
 
         {step === 1 && (
           <>
-            <View style={styles.notice}><Feather name="shield" size={16} color={colors.violet} /><Text style={{ flex: 1, fontSize: 12, color: colors.plum }}>Payments are simulated with the Zeptron mock provider. No real charge will be made.</Text></View>
+            <View style={styles.notice}><Feather name="shield" size={16} color={colors.violet} /><Text style={{ flex: 1, fontSize: 12, color: colors.plum }}>Payments are simulated with the AeroPartHub mock provider. No real charge will be made.</Text></View>
             <View style={styles.provider}><View style={styles.providerIcon}><Feather name="credit-card" size={19} color={colors.violet} /></View><View style={{ flex: 1 }}><Text style={{ fontWeight: "700", color: colors.ink }}>Razorpay Test Checkout</Text><Text style={styles.sub}>Secure mock payment · test mode</Text></View><Pill>Test mode</Pill></View>
             {METHODS.map((m) => (
               <Pressable key={m.name} onPress={() => setMethod(m.name)} style={[styles.option, method === m.name && styles.optionActive]} accessibilityRole="radio" accessibilityState={{ selected: method === m.name }}>

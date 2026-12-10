@@ -593,7 +593,7 @@ export default function AuthExperience() {
     content = (
         <div className="zep-auth-card">
           <p className="zep-auth-eyebrow">Last step</p><h2>Make it yours</h2>
-          <p className="zep-auth-intro">Add your name and create a password for your Zeptron account.</p>
+          <p className="zep-auth-intro">Add your name and create a password for your AeroPartHub account.</p>
           {flow?.purpose === "signup" && flow.verified && <div className="zep-auth-verified"><Check size={15} /><span>Verified {flow.channel === "sms" ? "mobile" : "email"}<strong>{flow.verifiedIdentifier ?? flow.maskedIdentifier}</strong></span></div>}
           {flowLoading && <p className="zep-auth-intro">Checking your verified details…</p>}
           {errorBlock}{successBlock}
@@ -660,8 +660,8 @@ export default function AuthExperience() {
     const isAdmin = routeScope === "admin";
     content = (
       <div className="zep-auth-card">
-        <p className="zep-auth-eyebrow">{isAdmin ? "Zeptron team access" : "Good to have you back"}</p>
-        <h2>{isAdmin ? "Admin sign in" : "Sign in to Zeptron"}</h2>
+        <p className="zep-auth-eyebrow">{isAdmin ? "AeroPartHub team access" : "Good to have you back"}</p>
+        <h2>{isAdmin ? "Admin sign in" : "Sign in to AeroPartHub"}</h2>
         <p className="zep-auth-intro">{isAdmin ? "Use your team credentials to manage the workshop." : "Pick up where your next build begins."}</p>
         {errorBlock}{successBlock}
         {!success && <form className="zep-auth-form" onSubmit={(event) => void onLoginSubmit(event, isAdmin ? "admin" : "customer")} noValidate>
@@ -679,15 +679,15 @@ export default function AuthExperience() {
           <p className="zep-auth-foot">Prefer a one-time code? <button className="zep-auth-text-button" type="button" onClick={() => go("/login/otp")}>Sign in with code</button></p>
           <p className="zep-auth-foot">New to the workshop? <button className="zep-auth-text-button" type="button" onClick={() => go("/signup")}>Create an account</button></p>
         </>}
-        {isAdmin && !success && <p className="zep-auth-legal">Authorized Zeptron team members only.</p>}
+        {isAdmin && !success && <p className="zep-auth-legal">Authorized AeroPartHub team members only.</p>}
       </div>
     );
   }
 
   return (
     <main className="zep-auth">
-      <aside className="zep-auth-brand" aria-label="About Zeptron">
-        <img className="zep-auth-logo" src="/assets/zeptron-logo.webp" alt="Zeptron" />
+      <aside className="zep-auth-brand" aria-label="About AeroPartHub">
+        <img className="zep-auth-logo" src="/assets/aeroparthub-logo.png" alt="AeroPartHub" />
         <div className="zep-auth-brand-copy">
           <p className="zep-auth-kicker">Parts for curious builders</p>
           <h1>Ideas take flight here.</h1>
@@ -699,7 +699,7 @@ export default function AuthExperience() {
         </div>
       </aside>
       <section key={location} className="zep-auth-main">
-        <div className="zep-auth-mobile-brand"><img src="/assets/zeptron-logo.webp" alt="" /><span>ZEPTRON</span></div>
+        <div className="zep-auth-mobile-brand"><img src="/assets/aeroparthub-logo.png" alt="" /><span>AEROPARTHUB</span></div>
         {AUTH_DEMO_MODE && <div className="zep-auth-demo-banner" role="status"><strong>Demo preview</strong><span>Use dummy details. Any six-digit code continues; no account, message, or password change is saved.</span></div>}
         {content}
       </section>

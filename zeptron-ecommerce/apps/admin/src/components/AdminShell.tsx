@@ -46,8 +46,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="za">
       <header className="za-topbar">
         <div className="za-brand">
-          <Link className="za-logo" href="/" aria-label="Zeptron admin home"><img src="/assets/zeptron-logo.webp" alt="Zeptron" /></Link>
-          <div className="za-brand-caption"><strong>Store operations</strong>Zeptron · staff console</div>
+          <Link className="za-logo" href="/" aria-label="AeroPartHub admin home"><img src="/assets/aeroparthub-logo.png" alt="AeroPartHub" /></Link>
+          <div className="za-brand-caption"><strong>Store operations</strong>AeroPartHub · staff console</div>
         </div>
         <div style={{ flex: 1 }} />
         <div className="za-global-actions">
@@ -83,7 +83,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <main className="za-main">
           <div className="za-content">
             {children}
-            <footer className="za-footer"><span><ShieldCheck size={12} /> Staff only · demo data</span><span>Zeptron E-Commerce Platform</span></footer>
+            <footer className="za-footer"><span><ShieldCheck size={12} /> Staff only · demo data</span><span>AeroPartHub E-Commerce Platform</span></footer>
           </div>
         </main>
       </div>

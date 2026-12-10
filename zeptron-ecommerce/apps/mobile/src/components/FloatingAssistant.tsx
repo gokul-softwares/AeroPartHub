@@ -24,6 +24,6 @@ export function FloatingAssistant() {
 const styles = StyleSheet.create({
   wrap: { position: "absolute", right: 16, bottom: 20, alignItems: "flex-end", gap: 8 },
   greeting: { backgroundColor: "#fff", borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8 },
-  launch: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.violet, alignItems: "center", justifyContent: "center", shadowColor: "#5c10e1", shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderWidth: 3, borderColor: "#ffffff" },
+  launch: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.violet, alignItems: "center", justifyContent: "center", shadowColor: "#0b63f6", shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8, borderWidth: 3, borderColor: "#ffffff" },
   dot: { position: "absolute", top: 2, right: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: "#3ecf8e", borderWidth: 2, borderColor: "#fff" },
 });

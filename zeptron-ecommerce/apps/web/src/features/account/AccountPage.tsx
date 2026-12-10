@@ -87,7 +87,7 @@ export function AccountPage() {
     <>
       <nav className="za-account-breadcrumb" aria-label="Breadcrumb"><button type="button" onClick={() => nav.go(routes.home)}>Home</button><ChevronRight size={12} /><span>My Account</span><ChevronRight size={12} /><strong>My Profile</strong></nav>
       <header className="za-account-heading">
-        <div className="za-account-heading-copy"><div className="za-eyebrow">Your Zeptron account</div><h1>My Profile</h1><p>Manage your account details and preferences.</p></div>
+        <div className="za-account-heading-copy"><div className="za-eyebrow">Your AeroPartHub account</div><h1>My Profile</h1><p>Manage your account details and preferences.</p></div>
         <div className="za-account-heading-banner" aria-hidden="true">
           <span className="za-account-banner-orbit" />
           <div className="za-account-banner-card"><span className="za-account-banner-avatar"><UserRound size={34} /></span><span className="za-account-banner-lines"><i /><i /></span><Settings className="za-account-banner-settings" size={25} /></div>
@@ -203,7 +203,7 @@ export function AccountPage() {
 
           <div className="za-account-bottom-grid">
             <section className="za-card za-account-section" id="za-account-notifications">
-              <div className="za-card-head"><div className="za-account-section-title"><Bell size={20} /><span><h2>Notification Preferences</h2><small>Choose one preferred channel for receiving account and order updates from Zeptron.</small></span></div></div>
+              <div className="za-card-head"><div className="za-account-section-title"><Bell size={20} /><span><h2>Notification Preferences</h2><small>Choose one preferred channel for receiving account and order updates from AeroPartHub.</small></span></div></div>
               <div className="za-card-body za-account-preferences" role="radiogroup" aria-label="Preferred notification channel">
                 {channels.map(({ key, label, detail, Icon }) => (
                   <label className={`za-account-preference-row${notificationChannel === key ? " selected" : ""}`} key={key}>

@@ -32,7 +32,7 @@ export function Dashboard() {
 
   return (
     <>
-      <Heading title={`Welcome, ${session?.name.split(" ")[0] ?? "team"}.`} subtitle="Here’s what’s happening across the Zeptron workshop." />
+      <Heading title={`Welcome, ${session?.name.split(" ")[0] ?? "team"}.`} subtitle="Here’s what’s happening across the AeroPartHub workshop." />
       <div className="za-kpi-grid">
         <KPI label="Order revenue" value={formatMoney(revenue)} hint={`${orders.length} orders recorded`} Icon={Wallet} />
         <KPI label="Orders" value={String(orders.length)} hint={`${pending} awaiting dispatch`} Icon={ShoppingBag} />

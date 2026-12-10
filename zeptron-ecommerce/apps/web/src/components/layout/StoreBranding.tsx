@@ -32,7 +32,7 @@ export function StoreDownloadLinks() {
   ] as const;
   return (
     <div className="za-download-section">
-      <strong>Get the Zeptron app</strong>
+      <strong>Get the AeroPartHub app</strong>
       <div className="za-download-badges">
         {items.map((item) => (
           <a key={item.key} className="za-download-badge" href={downloadLinks[item.key]} target="_blank" rel="noopener noreferrer" aria-label={`Open mock ${item.label} listing`}>

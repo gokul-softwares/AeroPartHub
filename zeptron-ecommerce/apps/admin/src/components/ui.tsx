@@ -16,7 +16,7 @@ export function Heading({ title, subtitle, actions }: { title: string; subtitle?
   return (
     <div className="za-page-heading">
       <div>
-        <div className="za-breadcrumb"><span>Zeptron</span><ChevronRight size={12} /><span>{title}</span></div>
+        <div className="za-breadcrumb"><span>AeroPartHub</span><ChevronRight size={12} /><span>{title}</span></div>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
@@ -74,7 +74,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     <div className="za-modal-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
       <section className="za-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div className="za-modal-head">
-          <div><div className="za-eyebrow">Zeptron workspace</div><h2 id="modal-title">{title}</h2></div>
+          <div><div className="za-eyebrow">AeroPartHub workspace</div><h2 id="modal-title">{title}</h2></div>
           <button className="za-icon-button" onClick={onClose} aria-label="Close dialog">✕</button>
         </div>
         {children}

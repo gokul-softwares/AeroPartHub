@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   search: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fff", borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, height: 46 },
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
   chipActive: { backgroundColor: colors.violet, borderColor: colors.violet },
-  thumb: { width: 54, height: 54, borderRadius: 12, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  thumb: { width: 54, height: 54, borderRadius: 12, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
   mini: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
   miniText: { fontSize: 12, fontWeight: "600", color: colors.ink },
 });

@@ -37,7 +37,7 @@ export default function AdminLogin() {
         <Card style={{ gap: spacing.md, padding: spacing.xl }}>
           <Image source={logoImage} style={{ width: 96, height: 54 }} resizeMode="contain" />
           <Text style={styles.eyebrow}>Staff console</Text>
-          <Text style={styles.h1}>Sign in to Zeptron Admin</Text>
+          <Text style={styles.h1}>Sign in to AeroPartHub Admin</Text>
           <Text style={{ fontSize: 13, color: colors.muted }}>Manage products, stock, orders, quotes and support.</Text>
           <View style={{ gap: 4 }}><Text style={styles.label}>Staff email</Text><TextInput style={styles.input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" /></View>
           <View style={{ gap: 4 }}><Text style={styles.label}>Password</Text><TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry /></View>

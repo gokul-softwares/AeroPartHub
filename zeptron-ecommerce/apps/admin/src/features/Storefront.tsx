@@ -39,12 +39,12 @@ export function HeroContentPage() {
           <div className="za-field full"><PageButton primary>Publish hero <Check size={13} /></PageButton></div>
         </form></section>
         <section className="za-card"><div className="za-card-head"><h2>Preview</h2></div><div className="za-card-body">
-          <div style={{ position: "relative", borderRadius: 14, overflow: "hidden", minHeight: 220, background: "#0c0721", color: "#fff", padding: 22 }}>
+          <div style={{ position: "relative", borderRadius: 14, overflow: "hidden", minHeight: 220, background: "#0b1f5c", color: "#fff", padding: 22 }}>
             <img src={`/images/${card.image}`} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "82% center", opacity: 0.75 }} />
             <div style={{ position: "relative" }}>
-              <small style={{ letterSpacing: "0.14em", textTransform: "uppercase", color: "#dbc9fa" }}>{card.eyebrow}</small>
-              <h3 style={{ fontSize: 30, lineHeight: 1, margin: "8px 0", fontWeight: 700 }}>{card.headline}<br /><span style={{ color: "#c1a1ff" }}>{card.accent}</span></h3>
-              <p style={{ maxWidth: 300, color: "#e5ddf2", fontSize: 12 }}>{card.description}</p>
+              <small style={{ letterSpacing: "0.14em", textTransform: "uppercase", color: "#cdd9f6" }}>{card.eyebrow}</small>
+              <h3 style={{ fontSize: 30, lineHeight: 1, margin: "8px 0", fontWeight: 700 }}>{card.headline}<br /><span style={{ color: "#ff8a4c" }}>{card.accent}</span></h3>
+              <p style={{ maxWidth: 300, color: "#dfe4f0", fontSize: 12 }}>{card.description}</p>
               <span className="za-btn za-btn-primary" style={{ marginTop: 10 }}>{card.cta}</span>
             </div>
           </div>
@@ -79,7 +79,7 @@ export function HomepageCategoriesPage() {
           <tr key={c.id}>
             <td><input type="checkbox" checked={c.visible} onChange={(e) => patch(i, { visible: e.target.checked })} aria-label={`Show ${c.name}`} /></td>
             <td><img src={`/images/${c.image}`} alt="" style={{ width: 44, height: 36, objectFit: "contain" }} /></td>
-            <td><input style={{ width: "100%", minHeight: 34, border: "1px solid #e3dce9", borderRadius: 7, padding: "0 9px" }} value={c.label} onChange={(e) => patch(i, { label: e.target.value })} /><small className="za-cell-sub">{c.name}</small></td>
+            <td><input style={{ width: "100%", minHeight: 34, border: "1px solid #dde0e8", borderRadius: 7, padding: "0 9px" }} value={c.label} onChange={(e) => patch(i, { label: e.target.value })} /><small className="za-cell-sub">{c.name}</small></td>
             <td><div className="za-inline-actions"><button className="za-mini-button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp size={12} /></button><button className="za-mini-button" disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown size={12} /></button></div></td>
           </tr>
         ))}</tbody>

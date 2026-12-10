@@ -181,9 +181,9 @@ function TaxRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  gallery: { height: 310, borderRadius: 24, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  gallery: { height: 310, borderRadius: 24, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center", overflow: "hidden" },
   heart: { position: "absolute", top: 14, right: 14, width: 42, height: 42, borderRadius: 21, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  thumb: { flex: 1, height: 70, borderRadius: 12, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "transparent" },
+  thumb: { flex: 1, height: 70, borderRadius: 12, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "transparent" },
   badge: { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: "flex-start" },
   badgeText: { fontSize: 10, fontWeight: "700", color: colors.plum },
   eyebrow: { fontSize: 10, fontWeight: "700", letterSpacing: 1.4, color: colors.violet, textTransform: "uppercase" },

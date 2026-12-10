@@ -33,7 +33,7 @@ export default function AdminOverview() {
 
   return (
     <AdminScroll>
-      <AdminHeading title={`Welcome, ${session?.name.split(" ")[0] ?? "team"}.`} subtitle="Here’s what’s happening across the Zeptron workshop." />
+      <AdminHeading title={`Welcome, ${session?.name.split(" ")[0] ?? "team"}.`} subtitle="Here’s what’s happening across the AeroPartHub workshop." />
       {isLoading ? <Empty icon="loader" title="Loading overview…" /> : (
         <>
           <View style={{ gap: 12 }}>

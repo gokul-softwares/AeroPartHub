@@ -20,7 +20,7 @@ export function UtilityBar() {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.utility, { paddingTop: insets.top, minHeight: 29 + insets.top }]}>
-      <Feather name="truck" size={12} color="#d6c1ff" />
+      <Feather name="truck" size={12} color="#c6d5fa" />
       <Text style={styles.utilityText}>Fast dispatch · tracked delivery options</Text>
       <View style={styles.utilityDivider} />
       <Text style={styles.utilityText}>GST invoice available</Text>
@@ -49,7 +49,7 @@ function ProfileMenu({ visible, onClose }: { visible: boolean; onClose: () => vo
     { icon: "package", label: "My Orders", href: "/orders" },
     { icon: "heart", label: "Wishlist", href: "/wishlist" },
     { icon: "lock", label: "Account Security", href: "/account" },
-    { icon: "info", label: "About Zeptron", href: "/about", divider: true },
+    { icon: "info", label: "About AeroPartHub", href: "/about", divider: true },
     { icon: "log-out", label: "Logout", href: "/login", danger: true },
   ];
   const go = (item: MenuItem) => {
@@ -84,7 +84,7 @@ export function StoreHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <View style={styles.header}>
-      <Pressable onPress={() => router.replace("/")} accessibilityRole="link" accessibilityLabel="Zeptron home">
+      <Pressable onPress={() => router.replace("/")} accessibilityRole="link" accessibilityLabel="AeroPartHub home">
         <Image source={logoImage} style={{ width: 84, height: 48 }} resizeMode="contain" />
         <Text style={styles.tagline}>{STORE_TAGLINE}</Text>
       </Pressable>
@@ -155,7 +155,7 @@ export function CategoryNav({ active }: { active?: "home" }) {
   return (
     <View style={styles.navWrap}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.nav}>
-        <Pressable onPress={() => router.replace("/")} style={[styles.navHome, active === "home" && { backgroundColor: colors.violetBg, borderColor: "#d7c8e9" }]} accessibilityRole="button" accessibilityLabel="Go to shop home">
+        <Pressable onPress={() => router.replace("/")} style={[styles.navHome, active === "home" && { backgroundColor: colors.violetBg, borderColor: "#cad3e7" }]} accessibilityRole="button" accessibilityLabel="Go to shop home">
           <Feather name="home" size={18} color={colors.violet} />
         </Pressable>
         {navigationItems.map((item) => {
@@ -210,7 +210,7 @@ export function Crumbs({ trail }: { trail: { label: string; href?: string }[] })
       {trail.map((c, i) => (
         <View key={`${c.label}-${i}`} style={styles.crumbRow}>
           <Feather name="chevron-right" size={12} color={colors.muted} />
-          {c.href ? <Pressable onPress={() => router.push(c.href as never)} accessibilityRole="link"><Text style={styles.crumb}>{c.label}</Text></Pressable> : <Text style={[styles.crumb, { color: "#9a93a8" }]} numberOfLines={1}>{c.label}</Text>}
+          {c.href ? <Pressable onPress={() => router.push(c.href as never)} accessibilityRole="link"><Text style={styles.crumb}>{c.label}</Text></Pressable> : <Text style={[styles.crumb, { color: "#959aa6" }]} numberOfLines={1}>{c.label}</Text>}
         </View>
       ))}
     </View>
@@ -229,32 +229,32 @@ export function PageHeading({ title, subtitle, eyebrow }: { title: string; subti
 
 const styles = StyleSheet.create({
   utility: { backgroundColor: colors.plum, minHeight: 29, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", gap: 6 },
-  utilityText: { color: "#f5efff", fontSize: 9, flexShrink: 1 },
+  utilityText: { color: "#f0f4fe", fontSize: 9, flexShrink: 1 },
   utilityDivider: { width: 1, height: 12, backgroundColor: "#ffffff45" },
   header: { backgroundColor: "#fff", paddingHorizontal: spacing.lg, paddingTop: 12, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  tagline: { fontSize: 11, fontWeight: "700", color: "#261b38", marginTop: 2 },
+  tagline: { fontSize: 11, fontWeight: "700", color: "#14213d", marginTop: 2 },
   actions: { flexDirection: "row", alignItems: "center", gap: 18, paddingTop: 8 },
   iconBtn: { padding: 4 },
   badge: { position: "absolute", top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.violet, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
   searchWrap: { backgroundColor: "#fff", paddingBottom: 14, paddingHorizontal: spacing.lg },
-  search: { flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: "#e4def0", backgroundColor: colors.surfaceTint },
+  search: { flexDirection: "row", alignItems: "center", gap: 10, height: 48, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: "#dfe4ef", backgroundColor: colors.surfaceTint },
   navWrap: { backgroundColor: "#fff", borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
   nav: { alignItems: "center", gap: 16, paddingHorizontal: spacing.lg, paddingVertical: 10 },
-  navHome: { width: 34, height: 34, borderRadius: 9, borderWidth: 1, borderColor: "#e5deed", backgroundColor: colors.surfaceTint, alignItems: "center", justifyContent: "center" },
+  navHome: { width: 34, height: 34, borderRadius: 9, borderWidth: 1, borderColor: "#dfe3ec", backgroundColor: colors.surfaceTint, alignItems: "center", justifyContent: "center" },
   navItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   navLink: { flexDirection: "row", alignItems: "center", gap: 8 },
   navThumb: { width: 30, height: 30, borderRadius: 8, backgroundColor: colors.surfaceTint, alignItems: "center", justifyContent: "center" },
   navText: { fontSize: 13, fontWeight: "700", color: colors.navText },
   navStatic: { paddingVertical: 6 },
   backdrop: { flex: 1, backgroundColor: "#0c072133", alignItems: "flex-end", paddingTop: 92, paddingHorizontal: 12 },
-  menu: { width: 250, backgroundColor: "#fff", borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 6, shadowColor: "#2c1358", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
+  menu: { width: 250, backgroundColor: "#fff", borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 6, shadowColor: "#12307f", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10 },
   menuHead: { paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
   menuItem: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 11 },
   menuDivider: { borderTopWidth: 1, borderTopColor: colors.border },
   sheetBackdrop: { flex: 1, backgroundColor: "#0c072166", justifyContent: "flex-end" },
   sheet: { backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 24 },
-  sheetRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#f1edf7" },
+  sheetRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#eef0f6" },
   crumbs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
   crumbRow: { flexDirection: "row", alignItems: "center", gap: 4, maxWidth: 240 },
   crumb: { fontSize: 12, color: colors.muted },

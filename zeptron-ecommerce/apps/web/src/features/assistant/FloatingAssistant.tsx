@@ -35,10 +35,10 @@ export function FloatingAssistant() {
   return (
     <div className={`za-floating-assistant${expanded ? " expanded" : ""}`}>
       {open ? (
-        <section className="za-floating-chat" role={expanded ? "dialog" : "complementary"} aria-label="Zeptron product assistant" aria-modal={expanded || undefined}>
+        <section className="za-floating-chat" role={expanded ? "dialog" : "complementary"} aria-label="AeroPartHub product assistant" aria-modal={expanded || undefined}>
           <div className="za-floating-chat-head">
             <span className="za-assistant-avatar"><Sparkles size={17} /></span>
-            <div><strong>Zeptron product guide</strong><small>Usually replies right away</small></div>
+            <div><strong>AeroPartHub product guide</strong><small>Usually replies right away</small></div>
             <div className="za-floating-chat-head-actions">
               <button type="button" aria-label={expanded ? "Minimize product guide" : "Expand product guide"} title={expanded ? "Minimize chat" : "Open full-height chat"} onClick={() => setExpanded(!expanded)}>
                 {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}

@@ -41,7 +41,7 @@ export function OrdersPage() {
           </div>
         ) : (
           <div className="za-order-list-empty">
-            <Package size={25} /><strong>No orders yet</strong><span>Your Zeptron orders will appear here after checkout.</span>
+            <Package size={25} /><strong>No orders yet</strong><span>Your AeroPartHub orders will appear here after checkout.</span>
             <PageButton primary onClick={() => nav.explore({ source: "browse" })}>Explore products <ArrowRight size={13} /></PageButton>
           </div>
         )}

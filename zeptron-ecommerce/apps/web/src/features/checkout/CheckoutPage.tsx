@@ -179,7 +179,7 @@ export function CheckoutPage() {
 
             {step === 1 && (
               <div>
-                <div className="za-notice za-checkout-mock-notice"><ShieldCheck size={16} /><span>Payments are simulated with the Zeptron mock provider. No real charge will be made.</span></div>
+                <div className="za-notice za-checkout-mock-notice"><ShieldCheck size={16} /><span>Payments are simulated with the AeroPartHub mock provider. No real charge will be made.</span></div>
                 <div className="za-checkout-provider"><span className="za-checkout-provider-icon"><Wallet size={19} /></span><span><strong>Razorpay Test Checkout</strong><small>Secure mock payment · test mode</small></span><Status>Test mode</Status></div>
                 <div className="za-payment-grid">
                   {PAYMENT_METHODS.map((method) => (
@@ -187,7 +187,7 @@ export function CheckoutPage() {
                       <input type="radio" name="payment" checked={payment === method} onChange={() => setPayment(method)} />
                       <span>{method === "UPI" ? <Wallet size={18} /> : method.includes("card") ? <CreditCard size={18} /> : <Landmark size={18} />}</span>
                       <span><strong>{method}</strong><small>Available through the mock provider</small></span>
-                      {payment === method && <Check size={15} style={{ marginLeft: "auto", color: "#5c10e1" }} />}
+                      {payment === method && <Check size={15} style={{ marginLeft: "auto", color: "#0b63f6" }} />}
                     </label>
                   ))}
                 </div>

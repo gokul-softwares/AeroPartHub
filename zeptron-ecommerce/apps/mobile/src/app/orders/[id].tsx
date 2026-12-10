@@ -35,7 +35,7 @@ export default function OrderDetail() {
   const progress = status.includes("delivered") ? 3 : status.includes("transit") ? 2 : status.includes("processing") ? 1 : 0;
   const steps = [
     { title: "Order confirmed", detail: order.date, done: true },
-    { title: "Packed at Zeptron", detail: progress >= 1 ? "Prepared by the workshop team" : "Preparation begins shortly", done: progress >= 1 },
+    { title: "Packed at AeroPartHub", detail: progress >= 1 ? "Prepared by the workshop team" : "Preparation begins shortly", done: progress >= 1 },
     { title: "Picked up by carrier", detail: order.track === "Label pending" ? "Tracking number pending" : order.track, done: progress >= 2 },
     { title: progress >= 3 ? "Delivered" : "In transit", detail: progress >= 3 ? "Delivered successfully" : "Estimated delivery · 3–6 business days", done: progress >= 3 },
   ];
@@ -55,7 +55,7 @@ export default function OrderDetail() {
         {lines.map((l) => (
           <View key={l.key} style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
             <View style={styles.thumb}>{l.product ? <Image source={productImage(l.product)} style={{ width: "80%", height: "80%" }} resizeMode="contain" /> : <Feather name="package" size={24} color={colors.muted} />}</View>
-            <View style={{ flex: 1, gap: 2 }}><Text style={{ fontWeight: "700", color: colors.ink, fontSize: 13 }} numberOfLines={2}>{l.name}</Text><Text style={styles.sub}>{l.product ? `${l.product.sku} · ${l.product.category}` : "Zeptron product"}</Text><Text style={styles.sub}>Quantity · {l.quantity}</Text></View>
+            <View style={{ flex: 1, gap: 2 }}><Text style={{ fontWeight: "700", color: colors.ink, fontSize: 13 }} numberOfLines={2}>{l.name}</Text><Text style={styles.sub}>{l.product ? `${l.product.sku} · ${l.product.category}` : "AeroPartHub product"}</Text><Text style={styles.sub}>Quantity · {l.quantity}</Text></View>
             <Text style={{ fontWeight: "700", color: colors.ink }}>{l.product ? formatMoney(l.product.price * l.quantity) : lines.length === 1 ? formatMoney(order.total) : "—"}</Text>
           </View>
         ))}
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   h2: { fontSize: 17, fontWeight: "700", color: colors.ink },
   sub: { fontSize: 12, color: colors.muted },
   val: { fontSize: 13, fontWeight: "700", color: colors.ink },
-  thumb: { width: 58, height: 58, borderRadius: 12, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  thumb: { width: 58, height: 58, borderRadius: 12, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
   total: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
   trackId: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: colors.surfaceTint, borderRadius: 10, padding: 12 },
   dot: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.border, alignItems: "center", justifyContent: "center", marginTop: 1 },

@@ -16,7 +16,7 @@ export function Heading({ title, subtitle, actions }: { title: string; subtitle?
   return (
     <div className="za-page-heading">
       <div>
-        <div className="za-breadcrumb"><span>Zeptron</span><ChevronRight size={12} /><span>{title}</span></div>
+        <div className="za-breadcrumb"><span>AeroPartHub</span><ChevronRight size={12} /><span>{title}</span></div>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>

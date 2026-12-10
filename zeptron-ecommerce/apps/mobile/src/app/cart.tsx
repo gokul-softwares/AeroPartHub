@@ -84,8 +84,8 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
 const styles = StyleSheet.create({
   head: { padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
   h2: { fontSize: 17, fontWeight: "700", color: colors.ink },
-  line: { flexDirection: "row", gap: 12, alignItems: "center", padding: 14, borderBottomWidth: 1, borderBottomColor: "#f1edf7" },
-  thumb: { width: 68, height: 68, borderRadius: 12, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  line: { flexDirection: "row", gap: 12, alignItems: "center", padding: 14, borderBottomWidth: 1, borderBottomColor: "#eef0f6" },
+  thumb: { width: 68, height: 68, borderRadius: 12, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
   qtyBtn: { width: 28, height: 28, borderRadius: 7, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
   qtyText: { fontSize: 16, color: colors.ink },
   coupon: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, paddingHorizontal: 12 },

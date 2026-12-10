@@ -24,7 +24,7 @@ export default function Assistant() {
       <StatusBar style="light" />
       <View style={styles.head}>
         <View style={styles.avatar}><Feather name="star" size={17} color="#fff" /></View>
-        <View style={{ flex: 1 }}><Text style={{ color: "#fff", fontWeight: "700" }}>Zeptron product guide</Text><Text style={{ color: "#d6c1ff", fontSize: 11 }}>Usually replies right away</Text></View>
+        <View style={{ flex: 1 }}><Text style={{ color: "#fff", fontWeight: "700" }}>AeroPartHub product guide</Text><Text style={{ color: "#c6d5fa", fontSize: 11 }}>Usually replies right away</Text></View>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close product guide"><Feather name="x" size={22} color="#fff" /></Pressable>
       </View>
       <ScrollView ref={list} contentContainerStyle={{ padding: spacing.lg, gap: 10 }}>

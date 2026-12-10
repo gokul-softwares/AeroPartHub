@@ -8,9 +8,9 @@ import "@/styles/hero.css";
 import "@/styles/overrides.css";
 
 export const metadata: Metadata = {
-  title: { default: "Zeptron — Wholesale, unlocked for everyone.", template: "%s · Zeptron" },
+  title: { default: "AeroPartHub — Wholesale, unlocked for everyone.", template: "%s · AeroPartHub" },
   description: "Premium drones, advanced components and power systems — all in one place.",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/favicon.png", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

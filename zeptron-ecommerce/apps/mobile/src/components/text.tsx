@@ -31,5 +31,5 @@ export function Text({ style, ...props }: TextProps) {
 }
 
 export function TextInput({ style, ...props }: TextInputProps) {
-  return <RNTextInput placeholderTextColor="#8d8799" {...props} style={[style, { fontFamily: DM["400"] }]} />;
+  return <RNTextInput placeholderTextColor="#888d98" {...props} style={[style, { fontFamily: DM["400"] }]} />;
 }

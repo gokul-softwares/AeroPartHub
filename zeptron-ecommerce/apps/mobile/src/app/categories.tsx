@@ -67,11 +67,11 @@ export default function Categories() {
 
 const styles = StyleSheet.create({
   section: { backgroundColor: "#fff", borderRadius: radii.xl, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 14 },
-  art: { height: 190, borderRadius: radii.lg, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
-  number: { position: "absolute", top: 10, left: 14, fontSize: 22, fontWeight: "700", color: "#c9b6f3" },
+  art: { height: 190, borderRadius: radii.lg, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
+  number: { position: "absolute", top: 10, left: 14, fontSize: 22, fontWeight: "700", color: "#bbcaee" },
   kicker: { fontSize: 10, fontWeight: "700", letterSpacing: 1.3, color: colors.violet, textTransform: "uppercase" },
   title: { fontSize: 24, fontWeight: "700", color: colors.ink, letterSpacing: -0.5 },
   card: { width: 128, gap: 4, padding: 10, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceTint },
-  cardIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  cardIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center", marginBottom: 4 },
   pager: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 });

@@ -40,7 +40,7 @@ export function QuotePage() {
               <div className="za-quote-success">
                 <div className="za-success-icon"><Check size={20} /></div>
                 <h2>Request received · {reference}</h2>
-                <p>We’ve sent an acknowledgement to your email. A Zeptron builder will follow up with compatibility notes and a clear quote.</p>
+                <p>We’ve sent an acknowledgement to your email. A AeroPartHub builder will follow up with compatibility notes and a clear quote.</p>
                 <PageButton primary onClick={() => nav.go(routes.home)}>Back to the workshop</PageButton>
               </div>
             ) : (

@@ -28,7 +28,7 @@ export default function Account() {
   return (
     <StoreScroll>
       <Crumbs trail={[{ label: "My Account" }, { label: "My Profile" }]} />
-      <PageHeading eyebrow="Your Zeptron account" title="My Profile" subtitle="Manage your account details and preferences." />
+      <PageHeading eyebrow="Your AeroPartHub account" title="My Profile" subtitle="Manage your account details and preferences." />
 
       <Card style={{ gap: 14 }}>
         <View style={styles.titleRow}><Feather name="user" size={20} color={colors.violet} /><View style={{ flex: 1 }}><Text style={styles.h2}>Personal Information</Text><Text style={styles.sub}>Update your personal details</Text></View>

@@ -153,7 +153,7 @@ export function parseProductCsv(text: string, existingSkus: string[] = []) {
     const specs = get("specs").split("|").map((s) => s.trim()).filter(Boolean).map((s): [string, string] => { const k = s.indexOf(":"); return k > 0 ? [s.slice(0, k).trim(), s.slice(k + 1).trim()] : ["Specification", s]; });
     seen.add(sku);
     const category = get("category");
-    rows.push({ id: 0, name: get("name"), brand: "Zeptron Select", category, basePrice: base, gstRate: gst, price: round2(base * (1 + gst / 100)), description: get("description") || get("name"), rating: 0, reviews: 0, stock, threshold: 5, sku, type: CATEGORY_TYPE[category] ?? "module", specs: specs.length ? specs : [["Specification", "To be added"]] });
+    rows.push({ id: 0, name: get("name"), brand: "AeroPartHub Select", category, basePrice: base, gstRate: gst, price: round2(base * (1 + gst / 100)), description: get("description") || get("name"), rating: 0, reviews: 0, stock, threshold: 5, sku, type: CATEGORY_TYPE[category] ?? "module", specs: specs.length ? specs : [["Specification", "To be added"]] });
   });
   return { rows, errors };
 }

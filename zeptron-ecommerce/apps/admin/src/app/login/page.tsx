@@ -33,9 +33,9 @@ export default function LoginPage() {
   return (
     <div className="za" style={{ display: "grid", placeItems: "center", minHeight: "100dvh", padding: 16 }}>
       <section className="za-auth-card" style={{ width: "min(440px, 100%)" }}>
-        <img src="/assets/zeptron-logo.webp" alt="Zeptron" style={{ height: 54, width: "auto", marginBottom: 12 }} />
+        <img src="/assets/aeroparthub-logo.png" alt="AeroPartHub" style={{ height: 54, width: "auto", marginBottom: 12 }} />
         <div className="za-eyebrow">Staff console</div>
-        <h1>Sign in to Zeptron Admin</h1>
+        <h1>Sign in to AeroPartHub Admin</h1>
         <p className="za-subtle">Manage products, stock, orders, quotes and support.</p>
         <form className="za-auth-form" onSubmit={submit}>
           <div className="za-field"><label>Staff email</label><input name="email" type="email" required defaultValue="admin@zeptron.co" autoComplete="username" /></div>

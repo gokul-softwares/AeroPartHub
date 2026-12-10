@@ -87,7 +87,7 @@ export function StoreHeader() {
   return (
     <header className="za-topbar">
       <div className="za-brand">
-        <Link className="za-logo" href={routes.home} aria-label="Zeptron home"><img src="/assets/zeptron-logo.webp" alt="Zeptron" /></Link>
+        <Link className="za-logo" href={routes.home} aria-label="AeroPartHub home"><img src="/assets/aeroparthub-logo.png" alt="AeroPartHub" /></Link>
         <span className="za-store-tagline">{storeTagline}</span>
       </div>
       <label className="za-global-search">

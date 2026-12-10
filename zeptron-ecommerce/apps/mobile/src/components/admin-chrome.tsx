@@ -111,7 +111,7 @@ function AdminHeader() {
     <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
       <View style={styles.headerLeft}>
         <Pressable onPress={drawer.open} hitSlop={10} style={styles.menuBtn} accessibilityRole="button" accessibilityLabel="Open menu"><Feather name="menu" size={22} color={colors.ink} /></Pressable>
-        <Pressable onPress={() => router.replace("/admin" as never)} accessibilityRole="link" accessibilityLabel="Zeptron admin home"><Image source={logoImage} style={{ width: 76, height: 44 }} resizeMode="contain" /></Pressable>
+        <Pressable onPress={() => router.replace("/admin" as never)} accessibilityRole="link" accessibilityLabel="AeroPartHub admin home"><Image source={logoImage} style={{ width: 76, height: 44 }} resizeMode="contain" /></Pressable>
       </View>
       <Pressable onPress={() => void Linking.openURL(STORE_URL)} hitSlop={8} accessibilityRole="link" accessibilityLabel="View store"><Text style={styles.link}>View store</Text></Pressable>
     </View>
@@ -127,7 +127,7 @@ export function AdminTop() {
 export function AdminHeading({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <View style={{ gap: 6 }}>
-      <View style={styles.crumbs}><Text style={styles.crumb}>Zeptron</Text><Feather name="chevron-right" size={12} color={colors.muted} /><Text style={styles.crumb} numberOfLines={1}>{title}</Text></View>
+      <View style={styles.crumbs}><Text style={styles.crumb}>AeroPartHub</Text><Feather name="chevron-right" size={12} color={colors.muted} /><Text style={styles.crumb} numberOfLines={1}>{title}</Text></View>
       <Text style={styles.h1}>{title}</Text>
       {subtitle ? <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19 }}>{subtitle}</Text> : null}
       {action ? <View style={{ marginTop: 8, flexDirection: "row" }}>{action}</View> : null}
@@ -213,7 +213,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 const styles = StyleSheet.create({
   headerLeft: { flexDirection: "row", alignItems: "center", gap: 12 },
   menuBtn: { width: 40, height: 40, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceTint, alignItems: "center", justifyContent: "center" },
-  drawer: { backgroundColor: "#fff", height: "100%", shadowColor: "#2c1358", shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 4, height: 0 }, elevation: 16 },
+  drawer: { backgroundColor: "#fff", height: "100%", shadowColor: "#12307f", shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 4, height: 0 }, elevation: 16 },
   drawerHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: spacing.lg, paddingBottom: 8 },
   drawerFoot: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: spacing.md, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   navLabel: { fontSize: 10, fontWeight: "700", letterSpacing: 1.4, color: colors.muted, paddingHorizontal: 12, paddingVertical: 8 },
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   multi: { height: 100, paddingTop: 12, textAlignVertical: "top" },
   mini: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 7, paddingHorizontal: 12, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, backgroundColor: "#fff" },
   row: { padding: spacing.lg, gap: 6 },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: "#f1edf7" },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: "#eef0f6" },
 });
 
 /* ───────────── Form controls shared by the admin screens ───────────── */

@@ -21,7 +21,7 @@ export default function Orders() {
       <Card style={{ padding: 0, overflow: "hidden" }}>
         <View style={styles.head}><Text style={styles.h2}>Your orders</Text><Text style={{ fontSize: 11, color: colors.muted }}>{orders.length} {orders.length === 1 ? "order" : "orders"} · Select any order for details</Text></View>
         {isLoading ? <View style={{ padding: 14 }}><Empty icon="loader" title="Loading your orders…" /></View> : orders.length === 0 ? (
-          <View style={{ padding: 14 }}><Empty icon="package" title="No orders yet" hint="Your Zeptron orders will appear here after checkout." action={<Button label="Explore products" onPress={() => router.push({ pathname: "/products", params: { source: "browse" } })} />} /></View>
+          <View style={{ padding: 14 }}><Empty icon="package" title="No orders yet" hint="Your AeroPartHub orders will appear here after checkout." action={<Button label="Explore products" onPress={() => router.push({ pathname: "/products", params: { source: "browse" } })} />} /></View>
         ) : orders.map((order) => {
           const lines = getOrderLines(order, products);
           const product = lines[0]?.product;
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   head: { padding: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
   h2: { fontSize: 17, fontWeight: "700", color: colors.ink },
   kicker: { fontSize: 9, fontWeight: "700", letterSpacing: 1, color: colors.muted },
-  row: { flexDirection: "row", gap: 12, alignItems: "center", padding: 14, borderBottomWidth: 1, borderBottomColor: "#f1edf7" },
-  thumb: { width: 58, height: 58, borderRadius: radii.md, backgroundColor: "#eee7fa", alignItems: "center", justifyContent: "center" },
+  row: { flexDirection: "row", gap: 12, alignItems: "center", padding: 14, borderBottomWidth: 1, borderBottomColor: "#eef0f6" },
+  thumb: { width: 58, height: 58, borderRadius: radii.md, backgroundColor: "#e8edf9", alignItems: "center", justifyContent: "center" },
 });

@@ -18,7 +18,7 @@ export function StoreFooter() {
     <footer className="za-store-footer">
       <div className="za-store-footer-main">
         <div className="za-store-footer-brand">
-          <img src="/assets/zeptron-logo.webp" alt="Zeptron" />
+          <img src="/assets/aeroparthub-logo.png" alt="AeroPartHub" />
           <p>{storeTagline}</p>
           <StoreDownloadLinks />
         </div>
@@ -38,7 +38,7 @@ export function StoreFooter() {
         </div>
         <div>
           <strong>Company</strong>
-          <a href="https://zeptron.co/" target="_blank" rel="noopener noreferrer">About Zeptron</a>
+          <a href="https://zeptron.co/" target="_blank" rel="noopener noreferrer">About AeroPartHub</a>
           <button onClick={() => nav.go(routes.policies)}>Privacy policy</button>
           <button onClick={() => nav.go(routes.policies)}>Terms &amp; conditions</button>
           <button onClick={() => nav.go(routes.contact)}>Contact us</button>
@@ -54,7 +54,7 @@ export function StoreFooter() {
         <a href={`mailto:${SALES_EMAIL}`}><Mail size={14} />{SALES_EMAIL}</a>
       </div>
       <div className="za-store-footer-bottom">
-        <span>© 2026 Zeptron. All rights reserved.</span>
+        <span>© 2026 AeroPartHub. All rights reserved.</span>
         <StoreSocialLinks onUnavailable={(name) => showToast(`${name} link is not configured in this prototype.`)} />
       </div>
     </footer>

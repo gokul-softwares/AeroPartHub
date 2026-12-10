@@ -136,7 +136,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 function Option({ label, count, selected, onPress, indent }: { label: string; count: number; selected: boolean; onPress: () => void; indent?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={[styles.option, indent && { marginLeft: 16 }, selected && { backgroundColor: colors.violetBg, borderColor: "#d7c8e9" }]} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}>
+    <Pressable onPress={onPress} style={[styles.option, indent && { marginLeft: 16 }, selected && { backgroundColor: colors.violetBg, borderColor: "#cad3e7" }]} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}>
       <Feather name={selected ? "check-square" : "square"} size={16} color={selected ? colors.violet : colors.muted} />
       <Text style={{ flex: 1, fontSize: 13, color: colors.ink }}>{label}</Text>
       <Text style={{ fontSize: 11, color: colors.muted }}>{count}</Text>
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: "#fff", borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18, paddingBottom: 28, gap: 6 },
   sheetHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
   sheetTitle: { fontSize: 18, fontWeight: "700", color: colors.ink },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#f1edf7" },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: "#eef0f6" },
   option: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: "transparent" },
   priceInput: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, paddingHorizontal: 12 },
 });

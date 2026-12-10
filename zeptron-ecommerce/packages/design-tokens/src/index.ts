@@ -1,17 +1,17 @@
 /**
- * Zeptron design tokens — extracted from the Replit design (`.za` root variables in Application.css).
+ * AeroPartHub design tokens — extracted from the Replit design (`.za` root variables in Application.css).
  * Web uses the CSS variables directly; mobile imports these values.
  */
 export const colors = {
-  midnight: "#0c0721",
-  plum: "#2c1358",
-  violet: "#5c10e1",
-  lavender: "#9b60ed",
-  softLavender: "#b199e8",
-  mist: "#f7f5fc",
-  border: "#e7e1f0",
-  ink: "#171329",
-  muted: "#6b6678",
+  midnight: "#0b1f5c",
+  plum: "#12307f",
+  violet: "#0b63f6",
+  lavender: "#ff5a0a",
+  softLavender: "#8fb4ff",
+  mist: "#f4f6fc",
+  border: "#e3e8f3",
+  ink: "#14213d",
+  muted: "#5f6b85",
   success: "#397961",
   white: "#ffffff",
   // status pills
@@ -21,11 +21,11 @@ export const colors = {
   warningBg: "#fbf1d9",
   dangerText: "#a0494b",
   dangerBg: "#f9e9e9",
-  violetBg: "#f0e9fb",
+  violetBg: "#eaf1ff",
   // supporting
-  navText: "#4e465f",
-  surfaceTint: "#faf8fd",
-  heroAccent: "#c1a1ff",
+  navText: "#46506b",
+  surfaceTint: "#f8faff",
+  heroAccent: "#ff8a4c",
 } as const;
 
 export const fonts = {

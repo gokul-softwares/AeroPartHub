@@ -11,7 +11,7 @@ export function ContactPage() {
   const nav = useNav();
   return (
     <>
-      <Heading title="Contact Zeptron" subtitle="For sales enquiries, product availability, or business orders, contact our sales team." />
+      <Heading title="Contact AeroPartHub" subtitle="For sales enquiries, product availability, or business orders, contact our sales team." />
       <section className="za-card za-customer-support-contact">
         <span className="za-customer-support-icon"><Mail size={22} /></span>
         <div>
@@ -32,11 +32,11 @@ export function SupportPage() {
   const nav = useNav();
   return (
     <>
-      <Heading title="Contact Zeptron support" subtitle="Need a person? Reach the support team directly, or raise order-specific help from your order details." />
+      <Heading title="Contact AeroPartHub support" subtitle="Need a person? Reach the support team directly, or raise order-specific help from your order details." />
       <section className="za-card za-customer-support-contact">
         <span className="za-customer-support-icon"><LifeBuoy size={22} /></span>
         <div>
-          <div className="za-eyebrow">Zeptron support</div><h2>We’re here to help.</h2>
+          <div className="za-eyebrow">AeroPartHub support</div><h2>We’re here to help.</h2>
           <p>For order questions, open Orders &amp; tracking and choose <strong>Contact order support</strong>. Our team will create a ticket and call you shortly.</p>
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </div>
@@ -57,11 +57,11 @@ export function PoliciesPage() {
         {Object.keys(POLICIES).map((key) => <button key={key} className={key === active ? "active" : ""} onClick={() => setActive(key)}>{key === "DGCA" ? "Drone / DGCA" : key}</button>)}
       </div>
       <section className="za-policy-card">
-        <div className="za-eyebrow">Zeptron guide</div>
+        <div className="za-eyebrow">AeroPartHub guide</div>
         <h1>{policy.title}</h1>
         <p>{policy.summary}</p>
         <div className="za-policy-details">{policy.details.map((detail, index) => <div key={detail}><span>{String(index + 1).padStart(2, "0")}</span><p>{detail}</p></div>)}</div>
-        <div className="za-policy-meta"><span>Last updated · 30 October 2026</span><span>Reviewed by Zeptron support</span></div>
+        <div className="za-policy-meta"><span>Last updated · 30 October 2026</span><span>Reviewed by AeroPartHub support</span></div>
       </section>
       <section className="za-card" style={{ marginTop: 14 }}>
         <div className="za-card-head"><h2>Need help understanding a policy?</h2><LifeBuoy size={15} /></div>

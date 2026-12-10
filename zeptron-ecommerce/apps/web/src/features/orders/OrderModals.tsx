@@ -10,7 +10,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
     <div className="za-modal-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
       <section className="za-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div className="za-modal-head">
-          <div><div className="za-eyebrow">Zeptron orders</div><h2 id="modal-title">{title}</h2></div>
+          <div><div className="za-eyebrow">AeroPartHub orders</div><h2 id="modal-title">{title}</h2></div>
           <button className="za-icon-button" onClick={onClose} aria-label="Close dialog"><X size={17} /></button>
         </div>
         {children}
