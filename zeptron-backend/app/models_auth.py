@@ -189,7 +189,20 @@ class Notification(Base):
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_error: Mapped[str | None] = mapped_column(Text)
     provider_message_id: Mapped[str | None] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(Text, nullable=False, default="transactional", server_default="transactional")  # transactional | marketing
+    customer_id: Mapped[str | None] = mapped_column(Text)
+    broadcast_id: Mapped[str | None] = mapped_column(Text)
+    next_attempt_at: Mapped[datetime | None] = mapped_column(TZ)  # retry backoff
     created_at: Mapped[datetime] = mapped_column(TZ, server_default=func.now())
     sent_at: Mapped[datetime | None] = mapped_column(TZ)
+    delivered_at: Mapped[datetime | None] = mapped_column(TZ)  # provider receipts
+    opened_at: Mapped[datetime | None] = mapped_column(TZ)
+    clicked_at: Mapped[datetime | None] = mapped_column(TZ)
+    bounced_at: Mapped[datetime | None] = mapped_column(TZ)
 
-    __table_args__ = (Index("ix_notifications_queue", "status", "created_at"),)
+    __table_args__ = (
+        Index("ix_notifications_queue", "status", "created_at"),
+        Index("ix_notifications_broadcast", "broadcast_id", "status"),
+        Index("uq_notifications_broadcast_recipient", "broadcast_id", "customer_id", "channel", unique=True, postgresql_where=text("broadcast_id IS NOT NULL")),
+        Index("ix_notifications_provider_message", "provider_message_id"),
+    )

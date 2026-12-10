@@ -10,6 +10,7 @@ from app.core.config import AppConfig
 from app.core.errors import not_found
 from app.core.pagination import clamp_limit, decode_cursor, page_info
 from app.modules.catalogue import queries as q
+from app.modules.compliance.dgca import block_for as dgca_block
 from app.schemas import (
     AvailabilityOut, BrandOut, BrandRefOut, CategoryOut, CategoryRefOut, MediaRefOut, PriceOut, ProductDetailOut,
     ProductSummaryOut, RatingOut, ReviewOut, SpecFieldOut, SpecValueOut, TaxBreakdownOut, ActiveDealOut,
@@ -210,7 +211,7 @@ class CatalogueService:
         return ProductDetailOut(
             **summary.model_dump(),
             description=extra.description, use_case=extra.use_case, model_number=extra.model_number, mpn=extra.mpn,
-            images=images, specs=specs, compliance_notes=extra.compliance_notes, hsn=extra.hsn,
+            images=images, specs=specs, compliance_notes=extra.compliance_notes, dgca=dgca_block(self.s, row["category_path"], extra.compliance_notes), hsn=extra.hsn,
             replacement_window_days=extra.replacement_window_days,
             tax_breakdown=tax_breakdown(int(row["price_paise"]), float(row["gst_rate_percent"]) if row["gst_rate_percent"] is not None else None, self.cfg.tax_inclusive_prices),
             related_product_ids=related,

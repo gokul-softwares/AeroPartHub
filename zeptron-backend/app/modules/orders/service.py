@@ -243,9 +243,11 @@ class OrderWorkflowService:
         self.s.add(ShipmentEvent(id=new_id("shipment_event"), shipment_id=shipment.id, status=status, location=location, note=note, source=source, source_event_id=source_event_id, occurred_at=occurred))
 
         if moves_forward(shipment.status, status):
-            shipment.status = status
+            previous, shipment.status = shipment.status, status
             if shipment.kind == "forward":
-                if status == "out_for_delivery":
+                if status == "in_transit" and previous == "shipped":
+                    order_email(self.uow, "order_in_transit", order, shipment)
+                elif status == "out_for_delivery":
                     order_email(self.uow, "order_out_for_delivery", order, shipment)
                 elif status == "delivered" and order.status == "shipped":
                     order.delivered_at = occurred  # the replacement window is counted from here

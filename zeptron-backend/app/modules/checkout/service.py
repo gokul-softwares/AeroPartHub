@@ -147,7 +147,7 @@ class CheckoutService:
         if body.get("billingAddressId"):
             self._address(body["billingAddressId"], "billingAddressId")
         gstin = self._gstin(body.get("gstin"))
-        comp = self.carts.compute(cart, self.cid)
+        comp = self.carts.compute(cart, self.cid, business=bool(gstin))
         self.s.flush()
         self._checks(comp)
         priced, info, extras = self._build(comp, ship, gstin)
@@ -162,7 +162,7 @@ class CheckoutService:
                     "lineId": l.item.id, "productId": l.item.product_id, "sku": l.row["sku"], "name": l.row["name"], "image": summaries[l.row["id"]].primary_image, "quantity": l.quantity,
                     "unitPaise": l.unit_paise, "discountPaise": by_key[l.item.id].discount_paise, "taxablePaise": by_key[l.item.id].taxable_paise, "gstRatePercent": by_key[l.item.id].gst_rate_percent,
                     "cgstPaise": by_key[l.item.id].cgst_paise, "sgstPaise": by_key[l.item.id].sgst_paise, "igstPaise": by_key[l.item.id].igst_paise, "linePaise": by_key[l.item.id].line_paise,
-                    "preOrder": l.pre_order, "expectedAvailableOn": l.expected_on, "hsn": extras[l.item.product_id].hsn,
+                    "preOrder": l.pre_order, "expectedAvailableOn": l.expected_on, "bulkTier": l.tier, "hsn": extras[l.item.product_id].hsn,
                 }
                 for l in comp.active_lines
             ],
@@ -209,7 +209,7 @@ class CheckoutService:
         ship = self._address(body.get("shippingAddressId"), "shippingAddressId")
         bill = self._address(body["billingAddressId"], "billingAddressId") if body.get("billingAddressId") else ship
         gstin = self._gstin(body.get("gstin"))
-        comp = self.carts.compute(cart, self.cid)
+        comp = self.carts.compute(cart, self.cid, business=bool(gstin))
         self.s.flush()
         self._checks(comp)
         priced, info, extras = self._build(comp, ship, gstin)

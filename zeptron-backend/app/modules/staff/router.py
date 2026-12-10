@@ -14,7 +14,6 @@ from app.core.errors import ApiError, not_found
 from app.core.pagination import clamp_limit, decode_cursor, page_info
 from app.core.security import AdminContext, require_permission
 from app.models import AuditEvent
-from app.models_auth import Customer
 from app.modules.staff.service import StaffAdminService
 from app.schemas import StrictModel
 
@@ -131,32 +130,3 @@ def get_audit(event_id: str, ctx: AdminContext = Depends(require_permission("sta
     if not e:
         raise not_found("audit_event_not_found", "Event not found.")
     return _json(_audit_view(e))
-
-
-# ───────────── customers (read-only directory; shows the Business Buyer tag) ─────────────
-def _customer_view(c: Customer) -> dict[str, Any]:
-    return {"id": c.id, "fullName": c.full_name, "email": c.email, "phone": c.phone, "accountType": c.account_type, "gstin": c.gstin, "joinedAt": c.created_at, "lastLoginAt": c.last_login_at, "status": c.status}
-
-
-@router.get("/customers", tags=["Admin Customers"], summary="Customer directory; filter B2B vs B2C (FR-028)")
-def list_customers(
-    type: Literal["b2c", "b2b"] | None = None, q: str | None = None, limit: int | None = None, cursor: str | None = None,
-    ctx: AdminContext = Depends(require_permission("customers.read")),
-):
-    stmt = select(Customer).order_by(Customer.created_at.desc(), Customer.id)
-    if type:
-        stmt = stmt.where(Customer.account_type == type)
-    if q:
-        like = f"%{q.lower().replace('%', '').replace('_', '')}%"
-        stmt = stmt.where(or_(func.lower(Customer.full_name).like(like), func.lower(Customer.email).like(like)))
-    lim, off = clamp_limit(limit), decode_cursor(cursor)
-    rows = ctx.uow.session.execute(stmt.limit(lim + 1).offset(off)).scalars().all()
-    return _json({"data": [_customer_view(r) for r in rows[:lim]], "page": page_info(lim, off, len(rows))})
-
-
-@router.get("/customers/{customer_id}", tags=["Admin Customers"])
-def get_customer_admin(customer_id: str, ctx: AdminContext = Depends(require_permission("customers.read"))):
-    c = ctx.uow.session.get(Customer, customer_id)
-    if not c:
-        raise not_found("customer_not_found", "Customer not found.")
-    return _json(_customer_view(c))

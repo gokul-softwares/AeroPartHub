@@ -15,8 +15,8 @@ ALL_PERMISSIONS: frozenset[str] = frozenset(
         "orders.read", "orders.manage", "shipments.manage", "replacements.review",
         "customers.read", "quotes.read", "quotes.respond",
         "marketing.write", "cart_recovery.offer",
-        "tickets.read", "tickets.resolve",
-        "staff.manage", "staff_activity.read", "policies.write",
+        "tickets.read", "tickets.resolve", "tickets.reopen", "chat_logs.export", "notifications.manage",
+        "staff.manage", "staff_activity.read", "policies.write", "privacy.manage",
         "reviews.moderate", "knowledge_sync.manage", "settings.write",
     }
 )

@@ -292,7 +292,13 @@ def seed(session: Session, reset: bool = False) -> dict:
     session.add(SiteSetting(key="benefits", value=data.BENEFITS))
     session.flush()
     staff = seed_staff(session)
-    return {"skipped": False, "categories": len(cats), "products": len(products), "reviews": len(review_rows), "staff": staff}
+    from app.modules.assistant.knowledge import build_initial_snapshot
+
+    from app.modules.compliance.policies import install_starters
+
+    install_starters(session)  # starter policy pages so footer/checkout links work in development; legal text replaces them
+    knowledge = build_initial_snapshot(session)  # the assistant answers from this snapshot, so a fresh install needs one
+    return {"skipped": False, "knowledge": knowledge, "categories": len(cats), "products": len(products), "reviews": len(review_rows), "staff": staff}
 
 
 def main() -> None:

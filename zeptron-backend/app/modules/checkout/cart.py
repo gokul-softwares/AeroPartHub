@@ -20,6 +20,7 @@ from app.core.errors import ApiError, conflict, not_found, unprocessable
 from app.core.ids import new_id
 from app.models import Product
 from app.models_commerce import AbandonedCart, Cart, CartItem, CartOffer
+from app.modules.b2b.tiers import is_business, price_line, tiers_by_product
 from app.modules.catalogue import queries as q
 from app.modules.catalogue.service import CatalogueService
 from app.modules.checkout.coupons import CartLineFacts, CouponOutcome, CouponService, normalise_code
@@ -44,6 +45,7 @@ class LineView:
     unit_paise: int
     pre_order: bool
     expected_on: Any = None
+    tier: dict | None = None  # bulk price tier applied to this line (FR-076)
 
     @property
     def amount_paise(self) -> int:
@@ -108,10 +110,11 @@ class CartService:
         return cart, token
 
     # ── computation ──────────────────────────────────────────────────────────
-    def compute(self, cart: Cart, customer_id: str | None, *, adjust: bool = True) -> Computation:
+    def compute(self, cart: Cart, customer_id: str | None, *, adjust: bool = True, business: bool = False) -> Computation:
         items = list(self.s.execute(select(CartItem).where(CartItem.cart_id == cart.id).order_by(CartItem.added_at, CartItem.id)).scalars())
         rows = {r["id"]: r for r in q.rows_by_ids(self.s, [i.product_id for i in items])}
         comp = Computation(cart=cart, lines=[])
+        tiers = tiers_by_product(self.s, [i.product_id for i in items]) if is_business(self.s, customer_id, gstin_given=business) else {}
         for it in items:
             row = rows.get(it.product_id)
             if row is None:
@@ -129,7 +132,8 @@ class CartService:
                 qty = cap
                 if adjust:
                     it.quantity = cap
-            comp.lines.append(LineView(it, row, qty, cap, int(row["price_paise"]), pre, row["pre_order_expected_on"] if pre else None))
+            unit, tier = price_line(int(row["selling_paise"]), int(row["price_paise"]), tiers.get(it.product_id, []), qty)
+            comp.lines.append(LineView(it, row, qty, cap, unit, pre, row["pre_order_expected_on"] if pre else None, tier))
         self._apply_discount(comp, customer_id, adjust)
         return comp
 
@@ -172,7 +176,7 @@ class CartService:
         for l in comp.lines:
             base = {"id": l.item.id, "quantity": l.quantity, "unitPaise": l.unit_paise, "linePaise": l.amount_paise, "maxQuantity": l.max_quantity, "unavailable": l.row is None}
             if l.row:
-                base.update(product=summaries[l.row["id"]], preOrder=l.pre_order, expectedAvailableOn=l.expected_on)
+                base.update(product=summaries[l.row["id"]], preOrder=l.pre_order, expectedAvailableOn=l.expected_on, bulkTier=l.tier)
             else:
                 base["productId"] = l.item.product_id
             items.append(base)

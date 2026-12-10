@@ -1,14 +1,14 @@
 # Zeptron backend (FastAPI)
 
 REST API for the Zeptron storefront and admin console. Built module by module following the FRD
-(`Zeptron_FRD`, modules M01–M16). **Implemented so far: M01 Homepage, M02 Product Catalogue & Search, M03 User Management & Roles, M04 Cart & Checkout, M05 Order Management, M06 Payments, M07 Shipping & Delivery** (see the module notes for what is still open; the DTDC adapter itself is not written yet).
+(`Zeptron_FRD`, modules M01–M16). **Implemented so far: M01 Homepage, M02 Product Catalogue & Search, M03 User Management & Roles, M04 Cart & Checkout, M05 Order Management, M06 Payments, M07 Shipping & Delivery, M08 Support Chatbot, M09 Admin Dashboard & Analytics, M10 Notifications & Messaging, M11 B2B / Business Buyers, M12 Compliance & Legal, M13 Mobile Applications (server side only)** (see the module notes for what is still open: the DTDC adapter is not written, and the assistant is rule-based rather than an AI model, WhatsApp has no adapter, and GST-portal lookup has no adapter).
 
 | | |
 |---|---|
 | Stack | Python 3.12 · FastAPI · SQLAlchemy 2 · PostgreSQL 16 · Alembic · Pydantic v2 · pytest |
 | API base | `/api/v1` — interactive docs at `/api/v1/docs`, schema at `/api/v1/openapi.json` |
 | Contract | [docs/api](docs/api/README.md) (the hand-written `openapi.yaml` is the target contract; the running app's schema is generated from code) |
-| Design | [docs/design](docs/design/README.md) (ER + class design) · FRD coverage: [M01/M02](docs/modules/M01-M02.md) · [M03](docs/modules/M03.md) · [M04](docs/modules/M04.md) · [M05](docs/modules/M05.md) · [M06](docs/modules/M06.md) · [M07](docs/modules/M07.md) |
+| Design | [docs/design](docs/design/README.md) (ER + class design) · FRD coverage: [M01/M02](docs/modules/M01-M02.md) · [M03](docs/modules/M03.md) · [M04](docs/modules/M04.md) · [M05](docs/modules/M05.md) · [M06](docs/modules/M06.md) · [M07](docs/modules/M07.md) · [M08](docs/modules/M08.md) · [M09](docs/modules/M09.md) · [M10](docs/modules/M10.md) · [M11](docs/modules/M11.md) · [M12](docs/modules/M12.md) · [M13](docs/modules/M13.md) |
 
 ## Run it
 
@@ -29,7 +29,7 @@ docker compose up -d db                                   # PostgreSQL on :5433 
 .venv\Scripts\python -m alembic upgrade head              # create tables
 .venv\Scripts\python -m app.seed.run --reset              # 48 products, 23 categories, deals, 12.5k reviews
 .venv\Scripts\python -m uvicorn app.main:app --reload     # http://localhost:8000/api/v1/docs
-.venv\Scripts\python -m pytest                            # 288 tests; each test module gets its own throw-away database
+.venv\Scripts\python -m pytest                            # 394 tests; each test module gets its own throw-away database
 ```
 
 Admin endpoints (`/api/v1/admin/**`) need a **staff session**. The development seed creates staff (password `Zeptron@123`, never
@@ -38,7 +38,7 @@ Sign in with `POST /api/v1/auth/staff/login` (add `X-Client: mobile` to receive 
 `EMAIL_PROVIDER=console` (the default) OTPs and links are printed in the server log. Production: create the first Owner with
 `python -m app.cli create-owner --email you@zeptron.co --name "Your Name"`.
 
-Scheduled jobs (cron / any scheduler): `python -m app.cli expire-unpaid` and `send-notifications` every minute, `reconcile-payments` every 2 minutes, `poll-shipments` every 30 minutes, `detect-abandoned` every ~15 minutes, `refresh-sales-stats` daily.
+Scheduled jobs (cron / any scheduler): `python -m app.cli expire-unpaid` and `send-notifications` every minute, `reconcile-payments` every 2 minutes, `poll-shipments` every 30 minutes, `run-knowledge-sync` every minute, `detect-abandoned` every ~15 minutes, `refresh-sales-stats` daily, `send-broadcasts` every minute, `purge-notifications` daily.
 With `PAYMENT_PROVIDER=mock` (the development default) no Razorpay account is needed; `python -m app.cli mark-paid <order number>` skips the provider entirely and is disabled in production. Real payments need the `RAZORPAY_*` settings (see the M06 notes).
 Try the whole shopping flow against a running server: `python scripts/smoke_checkout.py`.
 
@@ -58,7 +58,7 @@ app/
     security.py              sessions -> CustomerContext / StaffContext, CSRF, require_permission()
     navigation.py ratelimit.py pagination.py ids.py base.py
   modules/
-    catalogue/               queries.py (listing/search/facets SQL) · service.py (public reads) · admin_service.py (writes) · router.py
+    catalogue/               bulk_import.py (CSV + ZIP product upload) · queries.py (listing/search/facets SQL) · service.py (public reads) · admin_service.py (writes) · router.py
     storefront/              homepage composition · hero/tiles drafts
     marketing/deals.py       Today's / weekly deals
     audit/service.py         append-only audit log, written in the same transaction as the change
@@ -69,13 +69,17 @@ app/
     shipping/                carrier interface, rate card (weight, size, zones), delivery checks, tracking feed (webhook + poller)
     inventory/               stock reservation for checkout
     quotes/                  bulk quote requests (public form, staff queue)
+    analytics/               KPIs, Sales Insights, GST period reports, CSV/PDF exports
+    inventory/               stock rules, ledger, adjustments, incoming purchases, alerts, notify-me
+    assistant/               shopping assistant (rules engine), knowledge snapshot + sync jobs, chat routes, chat-log export
+    support/                 support tickets: customer and staff routes
     payments/                gateway factory (Razorpay + dev mock), payment attempts, signed webhook, reconcile, staff payment views
     orders/                  order workflow, tracking, GST invoices + PDF, replacements, reorder, /me/orders and /admin/orders routes
     marketing/               deals, coupons admin, abandoned carts + offers
     notifications/           email queue + EmailChannel factory (console / smtp / memory)
     admin_router.py          all /admin routes of M01/M02
   seed/                      ports the front end's mock data (+ design images in static/images)
-migrations/                  Alembic (0001 = M01+M02, 0002 = M03, 0003 = M04, 0004 = M05, 0005 = M06, 0006 = M07)
+migrations/                  Alembic (0001 = M01+M02, 0002 = M03, 0003 = M04, 0004 = M05, 0005 = M06, 0006 = M07, 0007 = M08, 0008 = M09, 0009 = M10, 0010 = M11, 0011 = M12)
 tests/                       unit · public API · admin API
 ```
 

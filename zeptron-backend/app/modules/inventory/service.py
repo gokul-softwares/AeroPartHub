@@ -12,6 +12,7 @@ from app.core.errors import conflict
 from app.core.ids import new_id
 from app.models import InventoryLevel, StockLedger
 from app.models_commerce import StockReservation
+from app.modules.inventory.stock import after_change, available_of
 
 
 class InventoryReservationService:
@@ -37,12 +38,14 @@ class InventoryReservationService:
         expires = datetime.now(timezone.utc) + timedelta(minutes=hold_minutes)
         out = []
         for pid in sorted(wants):
+            before = available_of(rows[pid])
             rows[pid].reserved += wants[pid]
             rows[pid].version += 1
             res = StockReservation(id=new_id("reservation"), order_id=order_id, product_id=pid, quantity=wants[pid], state="held", expires_at=expires)
             self.s.add(res)
             out.append(res)
-        self.s.flush()
+            self.s.flush()
+            after_change(self.s, pid, before)
         return out
 
     def release_order(self, order_id: str) -> int:
@@ -50,10 +53,12 @@ class InventoryReservationService:
         held = self._open(order_id, ("held", "committed"))
         for res in held:
             lvl = self.s.execute(select(InventoryLevel).where(InventoryLevel.product_id == res.product_id).with_for_update()).scalar_one()
+            before = available_of(lvl)
             lvl.reserved = max(lvl.reserved - res.quantity, 0)
             lvl.version += 1
             res.state = "released"
-        self.s.flush()
+            self.s.flush()
+            after_change(self.s, res.product_id, before)
         return len(held)
 
     def _open(self, order_id: str, states: tuple[str, ...]) -> list[StockReservation]:
@@ -75,10 +80,12 @@ class InventoryReservationService:
             lvl = self.s.execute(select(InventoryLevel).where(InventoryLevel.product_id == res.product_id).with_for_update()).scalar_one()
             if lvl.on_hand < res.quantity:
                 raise conflict("stock_unavailable", "Recorded stock is lower than the quantity being dispatched.")
+            before = available_of(lvl)
             lvl.reserved = max(lvl.reserved - res.quantity, 0)
             lvl.on_hand -= res.quantity
             lvl.version += 1
             res.state = "dispatched"
             self.s.add(StockLedger(id=new_id("ledger"), product_id=res.product_id, type=ledger_type, delta=-res.quantity, balance_after=lvl.on_hand,
                                    reason=ledger_type, note=note, actor_type="staff" if actor_id else "system", actor_id=actor_id, request_id=request_id))
-        self.s.flush()
+            self.s.flush()
+            after_change(self.s, res.product_id, before)

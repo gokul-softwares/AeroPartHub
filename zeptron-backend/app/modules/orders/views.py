@@ -82,7 +82,7 @@ class OrderViews:
             more = f" + {len(items) - 1} more" if len(items) > 1 else ""
             out.append({
                 "id": o.id, "orderNumber": o.order_number, "kind": o.kind, "status": o.status, "paymentStatus": o.payment_status, "placedAt": o.placed_at, "totalPaise": o.total_paise,
-                "itemCount": sum(l.quantity for l in items), "b2b": o.is_b2b, "hasPreOrder": o.has_preorder, "thumbnail": items[0].image_url if items else None,
+                "itemCount": sum(l.quantity for l in items), "b2b": o.is_b2b, "channel": o.channel, "hasPreOrder": o.has_preorder, "thumbnail": items[0].image_url if items else None,
                 "headline": (items[0].name + more) if items else "", "tracking": tracking.get(o.id), "invoiceNumber": invoices.get(o.id),
                 "lines": [{"id": l.id, "productId": l.product_id, "name": l.name, "quantity": l.quantity, "unitPaise": l.unit_paise, "linePaise": l.line_paise} for l in items],
             })
@@ -99,7 +99,7 @@ class OrderViews:
         return self.summaries(rows[:limit]), len(rows)
 
     def admin_list(
-        self, *, statuses: list[str], shipment_statuses: list[str], payment_status: str | None, b2b: bool | None, kind: str | None, customer_id: str | None, carrier: str | None,
+        self, *, statuses: list[str], shipment_statuses: list[str], payment_status: str | None, b2b: bool | None, kind: str | None, customer_id: str | None, carrier: str | None, channel: str | None = None,
         start: date | None, end: date | None, q: str | None, limit: int, offset: int,
     ) -> tuple[list[dict], int, int]:
         where = date_range(Order.placed_at, start, end)
@@ -115,6 +115,8 @@ class OrderViews:
             where.append(Order.kind == kind)
         if customer_id:
             where.append(Order.customer_id == customer_id)
+        if channel:
+            where.append(Order.channel == channel)
         if carrier:
             where.append(exists().where(Shipment.order_id == Order.id, Shipment.carrier == carrier.strip().lower()))
         if q:

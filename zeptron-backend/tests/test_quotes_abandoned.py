@@ -296,7 +296,9 @@ def test_failed_offer_emails_can_be_retried(client, admin, db):
         from app.modules.notifications.service import MAX_ATTEMPTS, dispatch_pending
 
         for _ in range(MAX_ATTEMPTS):
-            dispatch_pending()
+            db.execute(text("UPDATE notifications SET next_attempt_at = now() - interval '1 second' WHERE status = 'queued'"))
+            db.commit()
+            dispatch_pending(500)
     finally:
         EmailChannelFactory.register("memory", lambda s: MemoryEmailChannel())
     assert client.get(f"{API}/admin/carts/abandoned/{ab['id']}", headers=admin).json()["offer"]["state"] == "failed"  # failures are visible

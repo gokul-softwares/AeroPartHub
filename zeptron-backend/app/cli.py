@@ -56,8 +56,11 @@ def main(argv: list[str] | None = None) -> None:
     co.add_argument("--name", required=True)
     sub.add_parser("detect-abandoned", help="flag idle carts (run every ~15 minutes)")
     sub.add_parser("expire-unpaid", help="cancel unpaid orders past their payment window and release their stock (run every minute)")
-    sub.add_parser("send-notifications", help="send queued or failed-once emails (run every minute)")
+    sub.add_parser("send-notifications", help="deliver queued notifications that are due, retrying failures with backoff (run every minute)")
     sub.add_parser("refresh-sales-stats", help="recount 30-day units sold for Popular Products (run daily)")
+    sub.add_parser("send-broadcasts", help="start scheduled offer broadcasts that are due (run every minute)")
+    sub.add_parser("purge-notifications", help="delete old delivered notifications (run daily)")
+    sub.add_parser("run-knowledge-sync", help="run queued assistant knowledge syncs and fail stuck ones (run every minute)")
     sub.add_parser("poll-shipments", help="pull tracking scans from the courier for open shipments (run every 30 minutes)")
     sub.add_parser("reconcile-payments", help="ask the payment provider about attempts whose webhook never arrived (run every 2 minutes)")
     mp = sub.add_parser("mark-paid", help="DEVELOPMENT ONLY: mark an order paid without going through the payment provider")
@@ -76,12 +79,25 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "send-notifications":
         from app.modules.notifications.service import dispatch_pending
 
-        print(f"sent {dispatch_pending(200)} email(s)")
+        print(f"sent {dispatch_pending(AppConfig.get().notification_dispatch_batch)} notification(s)")
+    elif args.cmd == "send-broadcasts":
+        from app.modules.notifications.broadcasts import dispatch_all, send_due_broadcasts
+
+        started = send_due_broadcasts()
+        print(f"started {started} broadcast(s); sent {dispatch_all()} notification(s)")
+    elif args.cmd == "purge-notifications":
+        from app.modules.notifications.service import purge_old_notifications
+
+        print(f"deleted {purge_old_notifications()} notification(s)")
     elif args.cmd == "refresh-sales-stats":
         from app.modules.orders.service import refresh_sales_stats
 
         with UnitOfWork() as uow:
             print(f"updated {refresh_sales_stats(uow.session)} product(s)")
+    elif args.cmd == "run-knowledge-sync":
+        from app.modules.assistant.knowledge import run_queued_jobs
+
+        print(f"ran {run_queued_jobs()} sync job(s)")
     elif args.cmd == "poll-shipments":
         from app.modules.shipping.tracking import poll_open_shipments
 

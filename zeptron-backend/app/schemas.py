@@ -95,6 +95,13 @@ class TaxBreakdownOut(CamelModel):
     inter_state: dict[str, int]
 
 
+class DgcaOut(CamelModel):
+    applies: bool = False
+    prominent: bool = False
+    notes: str = ""
+    source: Literal["product", "default"] | None = None
+
+
 class ProductDetailOut(ProductSummaryOut):
     description: str = ""
     use_case: str = ""
@@ -103,6 +110,7 @@ class ProductDetailOut(ProductSummaryOut):
     images: list[MediaRefOut] = Field(default_factory=list)
     specs: list[SpecValueOut] = Field(default_factory=list)
     compliance_notes: str = ""
+    dgca: DgcaOut = Field(default_factory=DgcaOut)
     hsn: str | None = None
     replacement_window_days: int = 7
     tax_breakdown: TaxBreakdownOut | None = None

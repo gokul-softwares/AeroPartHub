@@ -18,6 +18,7 @@ from app.models import (
     Brand, Category, CategorySpecField, InventoryLevel, MediaAsset, Product, ProductImage, ProductRelated, ProductSlugHistory,
     ProductSpec, StockLedger,
 )
+from app.modules.inventory.stock import refresh_alert
 from app.modules.audit.service import AuditService
 from app.modules.catalogue import queries as q
 from app.modules.catalogue.service import CatalogueService
@@ -326,6 +327,7 @@ class AdminCatalogueService:
         product.published_at = product.published_at or datetime.now(timezone.utc)
         self.audit.record(self.ctx, module="catalogue", action="product.sale_started", entity_type="product", entity_id=product.id, entity_ref=product.sku, before={"publication": before}, after={"publication": "on_sale"})
         self.s.flush()
+        refresh_alert(self.s, product.id)  # a product that goes on sale already low needs its alert
         return self._admin_out(product.id)
 
     def stop_sale(self, product_id: str) -> ProductAdminOut:
@@ -335,6 +337,7 @@ class AdminCatalogueService:
         product.publication, product.version = "stopped", product.version + 1
         self.audit.record(self.ctx, module="catalogue", action="product.sale_stopped", entity_type="product", entity_id=product.id, entity_ref=product.sku, before={"publication": "on_sale"}, after={"publication": "stopped"})
         self.s.flush()
+        refresh_alert(self.s, product.id)  # nothing to restock for a product that is no longer sold
         return self._admin_out(product.id)
 
     def delete_product(self, product_id: str) -> None:

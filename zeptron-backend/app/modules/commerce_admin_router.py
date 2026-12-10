@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import Field
@@ -14,7 +14,8 @@ from app.core.pagination import clamp_limit, decode_cursor, page_info
 from app.core.security import AdminContext, require_permission
 from app.models import SiteSetting
 from app.modules.audit.service import AuditService
-from app.modules.marketing.abandoned import AbandonedCartService
+from app.modules.analytics.periods import bounds, parse_range
+from app.modules.marketing.abandoned import AbandonedCartService, abandoned_stats
 from app.modules.marketing.coupons_admin import CouponAdminService
 from app.modules.shipping.carriers import ShippingSettingsService
 from app.schemas import StrictModel
@@ -113,6 +114,15 @@ def list_abandoned(state: Literal["abandoned", "offered", "recovered", "expired"
     lim, off = clamp_limit(limit), decode_cursor(cursor)
     data, fetched = AbandonedCartService(ctx).list(state, lim, off)
     return _json({"data": data, "page": page_info(lim, off, fetched)})
+
+
+@router.get("/carts/abandoned/stats", tags=["Admin Marketing"], summary="Abandonment rate, offers sent and redeemed, recovered carts, products left behind (FR-061)")
+def abandoned_cart_stats(
+    period: str | None = None, start: date | None = Query(default=None, alias="from"), end: date | None = Query(default=None, alias="to"), limit: int = Query(default=10, ge=1, le=50),
+    ctx: AdminContext = Depends(require_permission("marketing.write")),
+):
+    a, b = parse_range(period, start, end)
+    return _json(abandoned_stats(ctx.uow.session, *bounds(a, b), limit) | {"period": {"from": a, "to": b}})
 
 
 @router.post("/carts/abandoned/detect", tags=["Admin Marketing"], summary="Flag idle carts now (normally a scheduled job)")

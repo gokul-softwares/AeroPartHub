@@ -166,12 +166,23 @@ class AbandonedCartService:
 
     def _queue_email(self, ab: AbandonedCart, offer: CartOffer) -> None:
         cust = self.s.get(Customer, ab.customer_id)
+        if not self.notify.consent.allowed(cust.id, "email") or self.notify.consent.is_suppressed(cust.email):
+            raise unprocessable("customer_opted_out", "This customer has opted out of promotional email, so no offer can be sent.")
         token = sign_preview({"k": "offer", "o": offer.id, "u": cust.id, "exp": offer.expires_at.timestamp()})
         label = f"{float(offer.value):g}%" if offer.discount_type == "percentage" else f"₹{float(offer.value) / 100:,.0f}"
+        from app.models import Product
+        from app.models_commerce import CartItem
+
+        items = [{"name": n, "quantity": qty} for n, qty in self.s.execute(select(Product.name, CartItem.quantity).join(CartItem, CartItem.product_id == Product.id).where(CartItem.cart_id == ab.cart_id).order_by(CartItem.added_at, CartItem.id)).all()]
+        store = AppConfig.get().store_base_url.rstrip("/")
         offer.notification_id = self.notify.enqueue_email(
             "cart_offer", cust.email, {"name": cust.full_name.split(" ")[0], "discount": label, "expiresOn": offer.expires_at.date().isoformat(), "offerId": offer.id,
-                                       "url": f"{AppConfig.get().store_base_url.rstrip('/')}/cart?offer={token}"},
+                                       "url": f"{store}/cart?offer={token}", "cartUrl": f"{store}/cart", "items": items}, customer_id=cust.id,
         )
+        if self.notify.has_device("customer", cust.id):  # FR-089: the reminder also reaches the phone, if they agreed to promotional push
+            from app.modules.mobile.deeplinks import deep_link
+
+            self.notify.enqueue_push("customer", cust.id, f"{label} off your cart", "Your items are still waiting for you.", f"{store}/cart?offer={token}", category="marketing", deep_link=deep_link(f"cart?offer={token}"))
 
     def retry(self, ab_id: str) -> dict:
         ab = self._get(ab_id)
@@ -185,3 +196,27 @@ class AbandonedCartService:
         self._queue_email(ab, offer)
         self.audit.record(self.ctx, module="marketing", action="cart_offer.retried", entity_type="abandoned_cart", entity_id=ab.id, entity_ref=ab.id)
         return self._offer_view(offer)
+
+
+def abandoned_stats(session: Session, start: datetime, end: datetime, limit: int = 10) -> dict[str, Any]:
+    """Abandoned-cart rate, recovery offers sent and converted, and what was left behind (FR-061).
+
+    The abandonment rate is abandoned carts / (abandoned carts + sale orders placed) in the period. Emails opened are not tracked."""
+    from sqlalchemy import text
+
+    p = {"a": start, "b": end}
+    ab = session.execute(text("SELECT count(*) AS n, COALESCE(sum(value_paise), 0) AS v FROM abandoned_carts WHERE first_abandoned_at >= :a AND first_abandoned_at < :b"), p).one()
+    placed = session.execute(text("SELECT count(*) FROM orders WHERE kind = 'sale' AND placed_at >= :a AND placed_at < :b"), p).scalar_one()
+    offers = session.execute(text("SELECT count(*) FILTER (WHERE state IN ('sent','redeemed','expired')) AS sent, count(*) FILTER (WHERE state = 'redeemed') AS redeemed FROM cart_offers WHERE created_at >= :a AND created_at < :b"), p).one()
+    rec = session.execute(text("SELECT count(*) AS n, COALESCE(sum(o.total_paise), 0) AS v FROM abandoned_carts a JOIN orders o ON o.id = a.recovered_order_id WHERE a.state = 'recovered' AND a.first_abandoned_at >= :a AND a.first_abandoned_at < :b"), p).one()
+    left = session.execute(text(
+        "SELECT pr.id, pr.name, pr.sku, count(DISTINCT a.id) AS carts, sum(i.quantity) AS units FROM abandoned_carts a JOIN cart_items i ON i.cart_id = a.cart_id JOIN products pr ON pr.id = i.product_id "
+        "WHERE a.state IN ('abandoned','offered') AND a.first_abandoned_at >= :a AND a.first_abandoned_at < :b GROUP BY pr.id, pr.name, pr.sku ORDER BY carts DESC, units DESC, pr.name LIMIT :n"), {**p, "n": limit}).all()
+    total = ab.n + placed
+    return {
+        "abandonedCarts": ab.n, "abandonedValuePaise": int(ab.v), "ordersPlaced": placed, "abandonmentRatePercent": round(ab.n * 100 / total, 1) if total else None,
+        "offersSent": offers.sent, "offersRedeemed": offers.redeemed, "offerConversionRatePercent": round(offers.redeemed * 100 / offers.sent, 1) if offers.sent else None,
+        "emailsOpened": None, "emailsOpenedNote": "Email opens are not tracked yet.",
+        "recoveredCarts": rec.n, "recoveredValuePaise": int(rec.v),
+        "productsLeftBehind": [{"productId": r.id, "sku": r.sku, "name": r.name, "carts": r.carts, "units": int(r.units)} for r in left],
+    }

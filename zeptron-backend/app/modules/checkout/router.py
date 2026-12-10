@@ -213,6 +213,10 @@ def checkout_preview(dto: PreviewIn, request: Request, uow: UnitOfWork = Depends
 
 
 def _channel(request: Request) -> str:
+    """web | ios | android (from X-App-Platform), or plain mobile when only X-Client says so."""
+    platform = request.headers.get("x-app-platform", "").lower()
+    if platform in ("ios", "android"):
+        return platform
     return "mobile" if request.headers.get("x-client", "").lower() == "mobile" else "web"
 
 

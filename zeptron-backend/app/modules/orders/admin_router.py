@@ -105,13 +105,13 @@ def _detail(ctx: AdminContext, order: Order):
 @router.get("/orders", tags=["Admin Orders"], summary="All orders; filter by status, date, customer; search by order number, name, email or AWB")
 def list_orders(
     status: str | None = None, shipment_status: str | None = Query(default=None, alias="shipmentStatus"), payment_status: str | None = Query(default=None, alias="paymentStatus"), b2b: bool | None = None, kind: Literal["sale", "replacement"] | None = None,
-    customer_id: str | None = Query(default=None, alias="customerId"),
+    customer_id: str | None = Query(default=None, alias="customerId"), channel: Literal["web", "ios", "android", "mobile"] | None = None,
     carrier: str | None = None, start: date | None = None, end: date | None = None, q: str | None = None, limit: int | None = None, cursor: str | None = None,
     ctx: AdminContext = Depends(require_permission("orders.read")),
 ):
     lim, off = clamp_limit(limit), decode_cursor(cursor)
     data, fetched, total = OrderViews(ctx.uow.session).admin_list(
-        statuses=[v for v in (status or "").split(",") if v], shipment_statuses=[v for v in (shipment_status or "").split(",") if v], payment_status=payment_status, b2b=b2b, kind=kind, customer_id=customer_id, carrier=carrier,
+        statuses=[v for v in (status or "").split(",") if v], shipment_statuses=[v for v in (shipment_status or "").split(",") if v], payment_status=payment_status, b2b=b2b, kind=kind, customer_id=customer_id, carrier=carrier, channel=channel,
         start=start, end=end, q=q, limit=lim, offset=off,
     )
     return json_response({"data": data, "page": page_info(lim, off, fetched, total)})

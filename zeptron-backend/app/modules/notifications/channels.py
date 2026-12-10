@@ -25,6 +25,7 @@ class OutboundEmail:
     html: str | None = None
     template: str = ""
     params: dict = field(default_factory=dict)
+    headers: dict = field(default_factory=dict)  # e.g. List-Unsubscribe on promotional mail
 
 
 @dataclass
@@ -70,6 +71,8 @@ class SmtpEmailChannel:
     def send(self, message: OutboundEmail) -> SendResult:
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = self.sender, message.to, message.subject
+        for name, value in message.headers.items():
+            msg[name] = value
         msg.set_content(message.text)
         if message.html:
             msg.add_alternative(message.html, subtype="html")

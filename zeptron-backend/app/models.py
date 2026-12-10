@@ -324,3 +324,8 @@ from app import models_auth  # noqa: E402,F401
 from app import models_commerce  # noqa: E402,F401
 from app import models_orders  # noqa: E402,F401
 from app import models_payments  # noqa: E402,F401
+from app import models_support  # noqa: E402,F401
+from app import models_inventory  # noqa: E402,F401
+from app import models_notifications  # noqa: E402,F401
+from app import models_b2b  # noqa: E402,F401
+from app import models_compliance  # noqa: E402,F401

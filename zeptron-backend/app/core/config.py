@@ -75,6 +75,42 @@ class Settings(BaseSettings):
     payment_grace_minutes: int = 5  # an attempt the customer is mid-way through keeps the order alive this long past the deadline
     payment_reconcile_after_minutes: int = 2
 
+    # ── assistant and support (M08) ──
+    assistant_provider: str = "rules"  # rules = answers only from the catalogue snapshot, no AI model. An LLM adapter is an open decision
+    knowledge_indexer: str = "local"
+    chat_message_max_chars: int = 1000
+    chat_max_messages: int = 100  # per conversation
+    knowledge_stale_job_minutes: int = 15
+    chat_export_max_days: int = 92
+
+    # ── inventory and imports (M09) ──
+    adjustment_max_delta: int = 100000
+    import_max_csv_bytes: int = 5 * 1024 * 1024
+    import_max_rows: int = 500
+    import_zip_max_bytes: int = 100 * 1024 * 1024  # FR-064: configurable, default 100 MB
+    import_image_max_bytes: int = 5 * 1024 * 1024
+    upload_dir: str = "static/uploads"  # relative to the app root; move to object storage in production
+
+    # ── notifications and messaging (M10) ──
+    marketing_default_opt_in: bool = True  # customers with no saved choice receive promotions until they opt out (FRD); set false for opt-in-first. Legal decision
+    push_provider: str = "console"  # console | memory | expo | none
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+    expo_access_token: str = ""
+    whatsapp_provider: str = "none"  # none | console | memory. No WhatsApp Business adapter yet: needs the account, templates and API access
+    notification_webhook_secret: str = ""  # HMAC key for delivery receipts from the email provider
+    notification_retention_days: int = 90
+    notification_dispatch_batch: int = 500
+    broadcast_max_audience: int = 20000
+    unsubscribe_token_days: int = 400
+
+    # ── mobile apps (M13) ──
+    app_scheme: str = "zeptron"  # deep links: zeptron://orders/ZP-100001
+
+    # ── B2B (M11) ──
+    bulk_pricing_audience: str = "business"  # business = tagged Business Buyers or a GSTIN typed at checkout; everyone = any customer. Owner decision
+    quote_sla_hours: int = 48  # shown on the quote form and in the acknowledgement; overdue quotes are flagged to staff
+    gstin_provider: str = "none"  # none | memory. No GST-portal adapter: needs an API provider account
+
     # ── email delivery (full notifications arrive with M10) ──
     email_provider: str = "console"  # console | smtp | memory
     email_from: str = "Zeptron <no-reply@zeptron.co>"

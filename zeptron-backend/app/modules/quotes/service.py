@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
+from app.core.config import AppConfig
 from app.core.database import UnitOfWork
 from app.core.errors import ApiError, conflict, not_found, unprocessable
 from app.core.ids import new_id
@@ -22,8 +23,15 @@ from app.modules.notifications.service import NotificationService
 TIMELINES = ("within_2_weeks", "within_1_month", "within_3_months", "flexible")
 
 
+def sla_text(hours: int) -> str:
+    return f"{hours // 24} working day{'s' if hours // 24 != 1 else ''}" if hours % 24 == 0 and hours >= 24 else f"{hours} hours"
+
+
 def quote_view(q: QuoteRequest, resp: QuoteResponse | None) -> dict[str, Any]:
+    hours = AppConfig.get().quote_sla_hours
+    respond_by = q.created_at + timedelta(hours=hours)
     return {
+        "respondBy": respond_by, "overdue": q.status == "new" and datetime.now(timezone.utc) > respond_by,
         "id": q.id, "reference": q.reference, "status": q.status, "company": q.company, "contactName": q.contact_name, "phone": q.phone, "email": q.email, "gstin": q.gstin,
         "productId": q.product_id, "productName": q.product_name, "customBuild": q.custom_build, "quantity": q.quantity, "timeline": q.timeline, "deliveryLocation": q.delivery_location,
         "notes": q.notes, "createdAt": q.created_at,
@@ -83,7 +91,7 @@ class QuoteService:
         self.s.add(q)
         self.s.flush()
         summary = f"{q.company} ({q.contact_name}) asks for {q.quantity} x {q.product_name or 'a custom build'}, needed {q.timeline.replace('_', ' ')}."
-        self.notify.enqueue_email("quote_ack", q.email, {"name": q.contact_name.split(" ")[0], "reference": q.reference, "summary": summary})
+        self.notify.enqueue_email("quote_ack", q.email, {"name": q.contact_name.split(" ")[0], "reference": q.reference, "summary": summary, "sla": sla_text(AppConfig.get().quote_sla_hours)})
         for to in self._recipients():
             self.notify.enqueue_email("quote_new", to, {"reference": q.reference, "summary": summary, "phone": q.phone, "email": q.email})
         return q
@@ -102,10 +110,12 @@ class QuoteService:
             raise not_found("quote_not_found", "Quote request not found.")
         return q
 
-    def list_admin(self, status: str | None, qtext: str | None, limit: int, offset: int) -> list[dict]:
+    def list_admin(self, status: str | None, qtext: str | None, limit: int, offset: int, overdue: bool = False) -> list[dict]:
         stmt = select(QuoteRequest).order_by(QuoteRequest.created_at.desc(), QuoteRequest.id)
         if status:
             stmt = stmt.where(QuoteRequest.status == status)
+        if overdue:
+            stmt = stmt.where(QuoteRequest.status == "new", QuoteRequest.created_at < datetime.now(timezone.utc) - timedelta(hours=AppConfig.get().quote_sla_hours))
         if qtext:
             like = f"%{qtext.lower().replace('%', '').replace('_', '')}%"
             stmt = stmt.where(or_(func.lower(QuoteRequest.company).like(like), func.lower(QuoteRequest.contact_name).like(like), func.lower(QuoteRequest.reference).like(like), func.lower(QuoteRequest.email).like(like)))

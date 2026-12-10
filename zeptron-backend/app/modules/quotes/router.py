@@ -52,6 +52,19 @@ def _json(data: Any, status: int = 200) -> JSONResponse:
     return resp
 
 
+@router.get("/quotes/info", tags=["Quotes"], summary="What the quote form asks for and when to expect a reply (FR-073)")
+def quote_info():
+    from app.core.config import AppConfig
+    from app.modules.quotes.service import TIMELINES, sla_text
+
+    hours = AppConfig.get().quote_sla_hours
+    return _json({
+        "slaHours": hours, "slaText": sla_text(hours), "message": f"We reply to bulk quote requests within {sla_text(hours)}.", "timelines": list(TIMELINES),
+        "fields": [{"name": n, "required": r} for n, r in (("company", True), ("contactName", True), ("phone", True), ("email", True), ("gstin", False), ("productId", True), ("quantity", True), ("timeline", True), ("deliveryLocation", False), ("notes", False))],
+        "customBuildNote": "For a custom drone build, tick custom build instead of choosing a product and describe it in the notes.",
+    })
+
+
 @router.post("/quotes", tags=["Quotes"], status_code=201, summary="Request a bulk quote (public; emails an acknowledgement with a reference)", dependencies=[Depends(rate_limit("quote", 5, 3600))])
 def submit_quote(dto: QuoteIn, uow: UnitOfWork = Depends(get_uow), me: CustomerContext | None = Depends(get_optional_customer)):
     q = QuoteService(uow.session, uow).submit(dto.model_dump(), me.id if me else None)
@@ -74,10 +87,17 @@ def my_quote(reference: str, uow: UnitOfWork = Depends(get_uow), me: CustomerCon
 
 # ───────────── staff (Owner/Admin + Inventory Manager) ─────────────
 @router.get("/admin/quotes", tags=["Admin Quotes"], summary="Bulk quote requests")
-def admin_quotes(status: Literal["new", "quoted", "closed"] | None = None, q: str | None = None, limit: int | None = None, cursor: str | None = None, ctx: AdminContext = Depends(require_permission("quotes.read"))):
+def admin_quotes(status: Literal["new", "quoted", "closed"] | None = None, q: str | None = None, overdue: bool = False, limit: int | None = None, cursor: str | None = None, ctx: AdminContext = Depends(require_permission("quotes.read"))):
     lim, off = clamp_limit(limit), decode_cursor(cursor)
-    rows = QuoteService(ctx.uow.session).list_admin(status, q, lim, off)
+    rows = QuoteService(ctx.uow.session).list_admin(status, q, lim, off, overdue)
     return _json({"data": rows[:lim], "page": page_info(lim, off, len(rows))})
+
+
+@router.get("/admin/quotes/stats", tags=["Admin Quotes"], summary="Counts by status, overdue requests and average response time")
+def admin_quote_stats(ctx: AdminContext = Depends(require_permission("quotes.read"))):
+    from app.modules.b2b.overview import quote_stats
+
+    return _json(quote_stats(ctx.uow.session))
 
 
 @router.get("/admin/quotes/{reference}", tags=["Admin Quotes"])

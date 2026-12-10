@@ -162,11 +162,13 @@ def test_failed_sends_are_retried_then_given_up(client, db):
         with UnitOfWork() as uow:
             nid = NotificationService(uow.session).enqueue_email("security_notice", "retry@example.com", {"subject": "s", "message": "m"})
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            db.execute(text("UPDATE notifications SET next_attempt_at = NULL WHERE id = :i"), {"i": nid})  # the backoff wait is tested in test_notifications.py
+            db.commit()
             assert dispatch_pending() == 0
             db.expire_all()
-            row = db.execute(text("SELECT status, attempts, last_error FROM notifications WHERE id = :i"), {"i": nid}).one()
+            row = db.execute(text("SELECT status, attempts, last_error, next_attempt_at FROM notifications WHERE id = :i"), {"i": nid}).one()
             assert row.attempts == attempt and "smtp down" in row.last_error
-            assert row.status == ("failed" if attempt == MAX_ATTEMPTS else "queued")
+            assert row.status == ("failed" if attempt == MAX_ATTEMPTS else "queued") and (row.next_attempt_at is None) == (attempt == MAX_ATTEMPTS)
         assert dispatch_pending() == 0  # failed rows are not picked up again
     finally:
         from app.modules.notifications.channels import MemoryEmailChannel
